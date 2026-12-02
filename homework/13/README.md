@@ -167,19 +167,74 @@ Lean 不接受任何「顯而易見」的跳步：每個推論都必須是一個
 
 ---
 
-## 6. 對照本資料夾四個檔案
+## 6. 程式碼詳細介紹
 
-- `01_basics.lean`：只寫**程式**（`#eval`）。這裡的「正確」是「算出你要的值」，還沒進入證明。
-- `02_proofs.lean`：
-  - `modus_ponens` = 函數應用；`identity` = `fun hp => hp`。
-  - `double_eq_two_mul`、`my_add_assoc` = 用 `induction`（即 `Nat.rec`）造出歸納證明。
-- `03_lists_sort.lean`：
-  - `length_insert` = 對「串列」做歸納（`List.rec`），配合對 `if` 的兩種情況分類。
-  - `length_insertionSort` = 套用上面證好的引理，再歸納一次。
-  - 這些定理通過 kernel 後，代表「**任意**輸入的排序都不改變長度」，不是抽樣。
-- `04_computability.lean`：
-  - 這裡多了一個限制：Lean 的 `def` 必須是**總函數**（保證停機），所以證明只能針對「一定算得完」的程式。
-  - `partial def loopForever` 可以不保證停機，但它**不能用於證明**——這正是停機問題在語言設計上的具體反映。
+本資料夾共 4 個 `.lean` 檔案，由淺入深：從把 Lean 當一般程式語言，到寫定理證明，再到排序正確性驗證與計算理論示範。
+
+### 6.1 `01_basics.lean` — Lean 4 基礎語法
+
+**定位**：把 Lean 當成「一般程式語言」使用，重點在語法與求值，尚未進入證明。  
+**執行方式**：`lean 01_basics.lean`
+
+| 區塊 | 內容 | 關鍵程式 / 指令 | 說明 |
+| :--- | :--- | :--- | :--- |
+| 1. 基本計算 | `#eval` 求值 | `2 + 3 * 4`、`10 / 3`、`(2 : Int) - 5` | 展示運算優先序、`Nat` 整數除法（無條件捨去）、`Int` 可表示負數 |
+| 2. 定義函數 | `def`、`if ... then ... else` | `square : Nat → Nat`、`myAbs : Int → Int` | `square n := n * n`；`myAbs` 用條件判斷處理負數 |
+| 3. 模式比對＋遞迴 | pattern matching、total function | `factorial : Nat → Nat`、`fib : Nat → Nat` | `factorial` 用 `0` / `n+1` 分支；`fib` 用 `0` / `1` / `n+2` 分支。Lean 的 `def` 要求覆蓋所有情況，屬總函數 |
+| 4. 結構 | `structure`、`deriving Repr` | `Point`（`x, y : Int`）、`Point.plus` | 用具名欄位封裝資料；`⟨1,2⟩` 為匿名建構子寫法；`deriving Repr` 讓 `#eval` 可印出結構值 |
+| 5. 歸納型別 | `inductive` | `Color`（`red/green/blue`）、`Color.toChinese` | 自訂有限列舉型別，並以模式比對定義函數；這也是 Lean 做歸納證明的核心機制 |
+| 6. 高階函數 | 函數作為參數 | `List.map`、`List.filter`、`List.foldl` | `map` 平方、`filter` 篩偶數、`foldl` 求總和，展示函數式程式風格 |
+
+**重點觀念**：這個檔案的「正確」是「算出預期值」，對應一般程式語言的執行結果；`#eval` 類似互動式的輸出檢查，但還不是形式化證明。
+
+### 6.2 `02_proofs.lean` — 定理證明入門
+
+**定位**：示範 Lean 作為證明助理的核心用法，對應 Curry–Howard：命題是型別、證明是該型別的值。  
+**執行方式**：`lean 02_proofs.lean`
+
+| 區塊 | 定理 / 範例 | 使用 tactic / 技巧 | 證明概念 |
+| :--- | :--- | :--- | :--- |
+| 1. 第一個定理 | `two_add_two : 2 + 2 = 4`、`example : 2 + 2 = 4 := rfl` | `decide`、`rfl` | `decide` 對可判定命題直接計算驗證；`rfl` 用於定義上相等（definitional equality） |
+| 2. 命題邏輯 | `modus_ponens`、`modus_ponens'`、`identity` | `exact`、`apply`、`intro` | `P → Q` 是函數型別：`exact h hp` 就是函數應用；`intro` 建立 λ 抽象；`apply` 把目標依函數型別回推 |
+| 3. simp 化簡 | `example (n : Nat) : n + 0 = n` | `simp` | 自動套用已知等式引理（如 `Nat.add_zero`）改寫目標 |
+| 4. omega 算術 | `a + b = b + a`、`h : a = b ⊢ a + c = b + c` | `omega` | 自動處理線性自然數/整數算術與等式推導 |
+| 5. 歸納法 | `double_eq_two_mul`、`my_add_assoc` | `induction`、`simp`、`omega`、`rfl` | `double` 先遞迴定義；`induction n with \| zero \| succ k ih` 產生基底與步驟，`ih` 是歸納假設。`my_add_assoc` 展示手動歸納證明加法結合律 |
+| 6. rw 改寫 | `h : a = b ⊢ a + a = b + b` | `rw [h]` | 用既有等式把目標中的子項替換，`rw` 成功改寫後若兩邊相同可自動收尾 |
+
+**重點觀念**：tactic 只是產生證明項的工具；真正被 kernel 檢查的是底層 term。例如 `intro` 對應 `fun ... => ...`、`exact h hp` 對應函數應用、`induction` 對應遞迴子（如 `Nat.rec`）。
+
+### 6.3 `03_lists_sort.lean` — 串列與排序（含正確性證明）
+
+**定位**：前半段實作插入排序並用 `#eval` 驗證範例；後半段用定理證明排序「不改變長度」，說明形式化驗證與一般測試的差異。  
+**執行方式**：`lean 03_lists_sort.lean`
+
+| 區塊 | 名稱 | 型別 / 簽名 | 說明 |
+| :--- | :--- | :--- | :--- |
+| 1. 插入排序 | `insert` | `Nat → List Nat → List Nat` | 將 `x` 插入已排序串列：若 `x ≤ y` 則放前面，否則遞迴插入尾部 |
+| 1. 插入排序 | `insertionSort` | `List Nat → List Nat` | 對空串列回傳空；否則先排序尾巴，再把頭元素 `insert` 進去 |
+| 1. 範例驗證 | `#eval insertionSort ...` | — | 驗證 `[5,3,8,1,9,2,7]`、空串列、含重複值串列的結果 |
+| 2. 長度引理 | `length_insert` | `(insert x xs).length = xs.length + 1` | 對 `xs` 做歸納；`cons` 情況用 `split` 分 `x ≤ y` 與否兩支，分別以 `rfl` 與 `simp [ih]` 收尾 |
+| 3. 排序長度不變 | `length_insertionSort` | `(insertionSort xs).length = xs.length` | 對 `xs` 歸納，利用 `length_insert` 改寫，再用歸納假設 `ih` 完成 |
+| 4. 額外性質 | `length_reverse` | `xs.reverse.length = xs.length` | 證明 `List.reverse` 不改變長度，作為另一個串列歸納證明範例 |
+
+**重點觀念**：`#eval` 只能檢查少數樣本；`theorem` 一旦通過 kernel，代表對**所有** `List Nat` 輸入都成立。這就是「測試」與「形式化證明」的差別。
+
+### 6.4 `04_computability.lean` — 用 Lean 談「計算」本身
+
+**定位**：呼應計算理論主題，用 Lean 實作 Church 數與二進位加一的圖靈機邏輯，並說明 Lean 總函數限制與停機問題的關係。  
+**執行方式**：`lean 04_computability.lean`
+
+| 區塊 | 名稱 | 型別 / 簽名 | 說明 |
+| :--- | :--- | :--- | :--- |
+| 1. Church 數 | `iterate` | `{α : Type} → (α → α) → Nat → α → α` | 把函數 `f` 套用 `n` 次；`0` 次回傳原值，`n+1` 次先遞迴再多套一次 `f` |
+| 1. Church 數 | `Church`、`toChurch`、`fromChurch` | `abbrev Church := (Nat → Nat) → Nat → Nat` | Church 數將自然數表示為「把函數套用 n 次」；`fromChurch` 用 `(+1)` 與 `0` 把 Church 數還原成 `Nat` |
+| 1. Church 運算 | `churchAdd`、`churchMul` | `Church → Church → Church` | 加法：`c f (d f x)`，先做 `d` 次再做 `c` 次；乘法：`c (d f)`，把 `d f` 重複 `c` 次 |
+| 2. 二進位表示 | `bitsToNat`、`natToBits` | `List Bool → Nat`、`Nat → List Bool` | `List Bool` 表示紙帶位元（`true=1`），最高位在前；`bitsToNat` 用 `foldl` 累積；`natToBits` 用除 2 取餘數後反轉 |
+| 2. 圖靈機加一 | `incrBits` | `List Bool → List Bool` | 模擬「二進位加一」：反轉成低位在前後掃描，遇 `0` 變 `1` 停止進位，遇 `1` 變 `0` 繼續進位，全為 `1` 則補一位 |
+| 2. 驗證 | `#eval` 測試 | — | 驗證 `1011 + 1 = 1100`、`111 + 1 = 1000`，並對 `0..7` 批次檢查加一結果 |
+| 3. 總函數限制 | `loopForever` | `partial def loopForever (n : Nat) : Nat` | 示範不會停機的遞迴；因可能不停機只能宣告 `partial`，且不能用於證明。`#check` 可檢查型別，但不可 `#eval` |
+
+**重點觀念**：Lean 的 `def` 預設要求總函數（保證停機），這讓它能安全地作為證明系統；`partial def` 放寬停機要求，但也失去可作為證明依據的資格，對應停機問題的限制。
 
 ---
 
