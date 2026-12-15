@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>115-1 期末專案｜李丞晏 演算法 (_alg) × 計算機結構 (_co)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #07090d;
+      --bg-surface: #0e131b;
+      --bg-elevated: #141b26;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-alg: #38bdf8;
+      --accent-co: #10b981;
+      --accent-amber: #f59e0b;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background-color: var(--bg-void);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Syne', 'Noto Sans TC', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    /* Subtle engineering dot-grid + radial glow */
+    .bg-studio-grid {
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* Kinetic Marquee (Gaze Design signature) */
+    @keyframes marquee-left {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes marquee-right {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0%); }
+    }
+    .marquee-track-left {
+      display: flex;
+      width: max-content;
+      animation: marquee-left 28s linear infinite;
+    }
+    .marquee-track-right {
+      display: flex;
+      width: max-content;
+      animation: marquee-right 34s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track-left,
+    .marquee-wrap:hover .marquee-track-right {
+      animation-play-state: paused;
+    }
+
+    /* Gaze-style wide tracked micro labels */
+    .tracking-editorial { letter-spacing: 0.35em; }
+
+    /* LCD & Hardware tactile styles */
+    .lcd-panel {
+      background: radial-gradient(circle at top right, #0f241e 0%, #070d0c 75%);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      box-shadow: inset 0 2px 18px rgba(0, 0, 0, 0.8);
+    }
+    .key-cap {
+      box-shadow: 0 3px 0 #040608, inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.2s ease;
+    }
+    .key-cap:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #040608;
+    }
+    .led-pulse {
+      width: 8px; height: 8px; border-radius: 9999px; display: inline-block;
+      animation: pulse-glow 2s infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.9); }
+    }
+
+    /* Card hover lift & view pill */
+    .work-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+    }
+    .work-card:hover {
+      transform: translateY(-6px);
+    }
+    .work-card .view-pill {
+      transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    }
+    .work-card:hover .view-pill {
+      transform: translateX(4px);
+    }
+
+    /* Boot curtain */
+    #boot-curtain {
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s ease;
+    }
+    #boot-curtain.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07090d; }
+    ::-webkit-scrollbar-thumb { background: #263244; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4f6b; }
+  </style>
+</head>
+<body class="bg-studio-grid antialiased selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- BOOT CURTAIN (Gaze-inspired kinetic preloader) -->
+  <div id="boot-curtain" class="fixed inset-0 z-[100] bg-[#05070a] flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-md space-y-5 font-mono-tech">
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span class="flex items-center gap-2"><span class="led-pulse bg-emerald-400"></span> NQU_CSIE // 115-1</span>
+        <span id="boot-percent" class="text-emerald-400 font-bold">000%</span>
+      </div>
+      <div class="h-1 w-full bg-slate-900 rounded-full overflow-hidden">
+        <div id="boot-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 w-0 transition-all duration-75"></div>
+      </div>
+      <div class="text-center text-[11px] tracking-editorial uppercase text-slate-500">
+        WE LIVE IN THE DETAIL · LOADING ARCHIVE
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING STUDIO HEADER -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#07090d]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btn-home" type="button" class="group flex items-center gap-2.5 text-left" title="返回課程選擇首頁">
+          <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/15 group-hover:border-emerald-400/60 flex items-center justify-center transition-colors">
+            <span class="font-mono-tech text-xs font-bold text-emerald-400">01</span>
+          </div>
+          <div class="hidden sm:block">
+            <div class="font-display font-bold text-sm tracking-wide text-white leading-none">LI CHENG-YAN</div>
+            <div class="font-mono-tech text-[10px] text-slate-400 mt-1">111410501 · NQU CSIE</div>
+          </div>
+        </button>
+
+        <div id="header-course-switch" class="hidden items-center gap-1.5 ml-2 pl-3 border-l border-white/10">
+          <button id="nav-alg" type="button" class="px-3 py-1.5 rounded-full text-xs font-mono-tech border transition-all">_alg 演算法</button>
+          <button id="nav-co" type="button" class="px-3 py-1.5 rounded-full text-xs font-mono-tech border transition-all">_co 計算機結構</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-calc" type="button" class="key-cap flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-mono-tech">
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">ALU &amp; 複雜度計算機</span>
+          <span class="md:hidden">計算機</span>
+        </button>
+        <button id="btn-menu-toggle" type="button" class="key-cap px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono-tech text-slate-200 flex items-center gap-2">
+          <span class="hidden sm:inline tracking-widest uppercase">MENU</span>
+          <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FULLSCREEN STUDIO MENU OVERLAY -->
+  <div id="menu-overlay" class="hidden fixed inset-0 z-50 bg-[#05070a]/95 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-12">
+    <div class="flex items-center justify-between">
+      <div class="font-mono-tech text-xs tracking-editorial uppercase text-slate-400">NAVIGATION // 115-1 ARCHIVE</div>
+      <button id="btn-menu-close" type="button" class="px-4 py-2 rounded-full border border-white/20 hover:border-white text-xs font-mono-tech text-white flex items-center gap-2">
+        <span>CLOSE</span> <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto w-full my-auto py-8">
+      <button type="button" data-menucourse="alg" class="menu-course-btn group text-left p-6 rounded-3xl border border-white/10 hover:border-sky-400/60 bg-white/[0.02] transition-all">
+        <div class="font-mono-tech text-xs text-sky-400 mb-2">01 // ALGORITHMS</div>
+        <div class="font-display text-3xl sm:text-5xl font-extrabold text-white group-hover:text-sky-300 transition-colors">演算法 (_alg)</div>
+        <p class="text-sm text-slate-400 mt-3">HW 01–14 · 查表、SAT、符號微分、λ-演算、LCS、TSP、IC 繞線、100 維蒙地卡羅、Lean 4</p>
+      </button>
+      <button type="button" data-menucourse="co" class="menu-course-btn group text-left p-6 rounded-3xl border border-white/10 hover:border-emerald-400/60 bg-white/[0.02] transition-all">
+        <div class="font-mono-tech text-xs text-emerald-400 mb-2">02 // COMPUTER ORG.</div>
+        <div class="font-display text-3xl sm:text-5xl font-extrabold text-white group-hover:text-emerald-300 transition-colors">計算機結構 (_co)</div>
+        <p class="text-sm text-slate-400 mt-3">Week 03–14 · 邏輯閘、ALU、RAM16K、Hack CPU、veryl2chip EDA、Assembler、VM、Compiler、OS</p>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono-tech text-xs text-slate-400">
+      <span>STUDENT: 111410501 李丞晏 · 國立金門大學 資訊工程學系</span>
+      <div class="flex gap-4">
+        <a href="https://github.com/s111410501/_alg" target="_blank" rel="noopener" class="hover:text-sky-300">github.com/s111410501/_alg</a>
+        <a href="https://github.com/s111410501/_co" target="_blank" rel="noopener" class="hover:text-emerald-300">github.com/s111410501/_co</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: GAZE-STYLE EDITORIAL COURSE LAUNCHER                          -->
+  <!-- ===================================================================== -->
+  <main id="view-launcher">
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 font-mono-tech text-xs text-slate-300">
+            <span class="led-pulse bg-emerald-400"></span>
+            <span>115 學年上學期期末成果展 · 指導教授：陳鍾誠</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.05]">
+            WE COMPUTE<br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-teal-300 to-emerald-400">IN THE DETAIL.</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            從一顆 <code class="font-mono-tech text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded">Nand</code> 邏輯閘到能執行 <strong class="text-white">Pong</strong> 的 16-bit 電腦；從 <code class="font-mono-tech text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded">O(2ⁿ)</code> 暴力搜尋到 <strong class="text-white">Lean 4</strong> 形式化數學證明。請選擇要進入簡報的課程模組：
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button id="hero-btn-alg" type="button" class="key-cap px-6 py-3.5 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm font-mono-tech flex items-center gap-2.5">
+              <span>01 // 進入演算法 (_alg)</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+            <button id="hero-btn-co" type="button" class="key-cap px-6 py-3.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm font-mono-tech flex items-center gap-2.5">
+              <span>02 // 進入計算機結構 (_co)</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kinetic Computer / Chip SVG Sculpture -->
+        <div class="lg:col-span-4">
+          <div class="lcd-panel rounded-3xl p-6 relative overflow-hidden">
+            <div class="flex items-center justify-between font-mono-tech text-[11px] text-emerald-400/80 mb-4">
+              <span>SYS_CORE // 16-BIT</span>
+              <span id="live-clock">00:00:00</span>
+            </div>
+            <svg viewBox="0 0 260 190" class="w-full h-auto" aria-hidden="true">
+              <defs>
+                <linearGradient id="chipGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.35"/>
+                </linearGradient>
+              </defs>
+              <!-- Bus traces -->
+              <g stroke="rgba(56,189,248,0.35)" stroke-width="1.5" fill="none">
+                <path d="M20 45 H75 M20 75 H75 M20 105 H75 M20 135 H75" />
+                <path d="M185 45 H240 M185 75 H240 M185 105 H240 M185 135 H240" stroke="rgba(16,185,129,0.4)" />
+              </g>
+              <!-- CPU Die -->
+              <rect x="75" y="25" width="110" height="130" rx="14" fill="url(#chipGrad)" stroke="#34d399" stroke-width="1.5"/>
+              <rect x="92" y="42" width="76" height="44" rx="6" fill="#070d0c" stroke="#38bdf8" stroke-width="1"/>
+              <text x="130" y="62" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">_alg</text>
+              <text x="130" y="77" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">14 WEEKS</text>
+              <rect x="92" y="96" width="76" height="44" rx="6" fill="#070d0c" stroke="#10b981" stroke-width="1"/>
+              <text x="130" y="116" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="11" font-weight="700">_co</text>
+              <text x="130" y="131" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">5 LAYERS</text>
+              <text x="130" y="176" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="9">ID: 111410501 // READY</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gaze-Style Kinetic Marquee Bands -->
+    <div class="marquee-wrap border-y border-white/10 bg-white/[0.02] py-3.5 overflow-hidden select-none">
+      <div class="marquee-track-left font-display text-xl sm:text-2xl font-extrabold tracking-wider uppercase text-white/80">
+        <span class="mx-6">ALGORITHMS</span><span class="text-sky-400">·</span>
+        <span class="mx-6">COMPUTER ORGANIZATION</span><span class="text-emerald-400">·</span>
+        <span class="mx-6">NAND TO TETRIS</span><span class="text-amber-400">·</span>
+        <span class="mx-6">LAMBDA CALCULUS</span><span class="text-sky-400">·</span>
+        <span class="mx-6">LEAN 4 PROOFS</span><span class="text-emerald-400">·</span>
+        <span class="mx-6">VERYL2CHIP EDA</span><span class="text-amber-400">·</span>
+        <span class="mx-6">ALGORITHMS</span><span class="text-sky-400">·</span>
+        <span class="mx-6">COMPUTER ORGANIZATION</span><span class="text-emerald-400">·</span>
+        <span class="mx-6">NAND TO TETRIS</span><span class="text-amber-400">·</span>
+        <span class="mx-6">LAMBDA CALCULUS</span><span class="text-sky-400">·</span>
+        <span class="mx-6">LEAN 4 PROOFS</span><span class="text-emerald-400">·</span>
+        <span class="mx-6">VERYL2CHIP EDA</span><span class="text-amber-400">·</span>
+      </div>
+    </div>
+
+    <!-- Dual Course Architectural Selection Cards -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="font-mono-tech text-xs tracking-editorial uppercase text-slate-400 mb-2">S E L E C T &nbsp; M O D U L E</div>
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white">選擇進入課程工作站</h2>
+        </div>
+        <div class="font-mono-tech text-xs text-slate-400">點擊卡片進入完整 14 週作品展示與簡報模式</div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">
+        <!-- Course 1: Algorithms -->
+        <article id="card-enter-alg" role="button" tabindex="0" class="work-card cursor-pointer rounded-3xl border border-white/10 hover:border-sky-400/70 bg-[#0e131b] p-7 sm:p-9 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+          <div class="absolute -right-6 -top-8 font-display text-[130px] font-black text-sky-400/[0.06] pointer-events-none select-none">01</div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-6">
+              <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 font-mono-tech text-xs text-sky-300">MODULE 01 // _alg</span>
+              <span class="font-mono-tech text-xs text-slate-400">14 WEEKS · Python + Lean 4</span>
+            </div>
+            <h3 class="font-display text-3xl sm:text-4xl font-extrabold text-white mb-3">演算法 <span class="text-sky-400">Algorithms</span></h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+              從 2ⁿ 查表剪枝與 SAT 暴力窮舉出發，橫跨迭代逼近、遞迴符號微分、λ-演算、動態規劃 LCS、TSP 五法最佳化、IC 繞線搜尋、100 維蒙地卡羅，直到計算理論與 Lean 4 形式化驗證。
+            </p>
+            <div class="grid grid-cols-3 gap-2.5 font-mono-tech text-xs mb-8">
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5">
+                <div class="text-slate-400 text-[10px]">實作檔案</div>
+                <div class="text-white font-bold mt-1">25+ 程式</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5">
+                <div class="text-slate-400 text-[10px]">最高維度</div>
+                <div class="text-sky-300 font-bold mt-1">100D 積分</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5">
+                <div class="text-slate-400 text-[10px]">形式驗證</div>
+                <div class="text-sky-300 font-bold mt-1">Lean 4</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-5 border-t border-white/10">
+            <div class="flex gap-4 text-xs font-mono-tech text-slate-400">
+              <a href="https://github.com/s111410501/_alg" target="_blank" rel="noopener" class="hover:text-sky-300" onclick="event.stopPropagation()">GitHub Repo</a>
+              <a href="https://github.com/ccc115a/_alg/issues" target="_blank" rel="noopener" class="hover:text-sky-300" onclick="event.stopPropagation()">老師 Issues</a>
+            </div>
+            <span class="view-pill px-4 py-2 rounded-full bg-sky-400 text-slate-950 font-mono-tech text-xs font-bold flex items-center gap-1.5">
+              <span>view</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </article>
+
+        <!-- Course 2: Computer Organization -->
+        <article id="card-enter-co" role="button" tabindex="0" class="work-card cursor-pointer rounded-3xl border border-white/10 hover:border-emerald-400/70 bg-[#0e131b] p-7 sm:p-9 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+          <div class="absolute -right-6 -top-8 font-display text-[130px] font-black text-emerald-400/[0.06] pointer-events-none select-none">02</div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-6">
+              <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 font-mono-tech text-xs text-emerald-300">MODULE 02 // _co</span>
+              <span class="font-mono-tech text-xs text-slate-400">14 WEEKS · Nand2Tetris + EDA</span>
+            </div>
+            <h3 class="font-display text-3xl sm:text-4xl font-extrabold text-white mb-3">計算機結構 <span class="text-emerald-400">Comp. Org.</span></h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+              親手串起電腦科學的五層架構：從 15 顆基礎邏輯閘與 ALU、RAM16K、Hack CPU、veryl2chip FPGA/ASIC EDA，到 Two-Pass Assembler、網頁版 VM Translator、Jack Compiler 與 Jack OS。
+            </p>
+            <div class="grid grid-cols-3 gap-2.5 font-mono-tech text-xs mb-8">
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5">
+                <div class="text-slate-400 text-[10px]">硬體晶片</div>
+                <div class="text-white font-bold mt-1">HDL 全套</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5">
+                <div class="text-slate-400 text-[10px]">組譯驗證</div>
+                <div class="text-emerald-300 font-bold mt-1">27,483 行</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5">
+                <div class="text-slate-400 text-[10px]">編譯測試</div>
+                <div class="text-emerald-300 font-bold mt-1">11/11 通過</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-5 border-t border-white/10">
+            <div class="flex gap-4 text-xs font-mono-tech text-slate-400">
+              <a href="https://github.com/s111410501/_co" target="_blank" rel="noopener" class="hover:text-emerald-300" onclick="event.stopPropagation()">GitHub Repo</a>
+              <a href="https://github.com/ccc115a/_co/issues" target="_blank" rel="noopener" class="hover:text-emerald-300" onclick="event.stopPropagation()">老師 Issues</a>
+            </div>
+            <span class="view-pill px-4 py-2 rounded-full bg-emerald-400 text-slate-950 font-mono-tech text-xs font-bold flex items-center gap-1.5">
+              <span>view</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: COURSE PORTFOLIO & PRESENTATION WORKSTATION                   -->
+  <!-- ===================================================================== -->
+  <main id="view-workstation" class="hidden">
+    <!-- Course Hero Banner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+      <div class="rounded-3xl border border-white/10 bg-[#0e131b] p-6 sm:p-8 relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-3xl">
+            <div id="ws-badge" class="font-mono-tech text-xs tracking-editorial uppercase mb-2"></div>
+            <h1 id="ws-title" class="font-display text-3xl sm:text-5xl font-black text-white mb-3"></h1>
+            <p id="ws-overview" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a id="ws-repo-link" href="#" target="_blank" rel="noopener" class="key-cap px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono-tech text-white flex items-center gap-1.5">
+              <i data-lucide="github" class="w-3.5 h-3.5"></i> 學生 Repo
+            </a>
+            <a id="ws-issues-link" href="#" target="_blank" rel="noopener" class="key-cap px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono-tech text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> 老師 Issues
+            </a>
+          </div>
+        </div>
+
+        <!-- Filter Tabs + Search + Mode Switch -->
+        <div class="mt-6 pt-5 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div id="ws-filters" class="flex flex-wrap items-center gap-2"></div>
+          <div class="flex items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="input-search" type="text" placeholder="搜尋週次、演算法、晶片..." class="pl-8 pr-3 py-1.5 rounded-full bg-black/40 border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 w-48 sm:w-56" />
+            </div>
+            <button id="btn-mode-toggle" type="button" class="key-cap px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-mono-tech text-white flex items-center gap-1.5 shrink-0"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode A: Gaze-Style "THAT'S OUR WORK" Portfolio Grid -->
+    <section id="ws-grid-section" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+      <div class="flex items-center justify-between mb-5">
+        <div class="font-mono-tech text-xs tracking-editorial uppercase text-slate-400">T H A T ' S &nbsp; O U R &nbsp; W O R K</div>
+        <div id="grid-count" class="font-mono-tech text-xs text-slate-400"></div>
+      </div>
+      <div id="ws-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Mode B: Full Presentation / Split Workstation -->
+    <section id="ws-present-section" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside class="lg:col-span-4 xl:col-span-3 rounded-2xl border border-white/10 bg-[#0e131b] overflow-hidden">
+          <div class="px-4 py-3 bg-black/30 border-b border-white/10 flex items-center justify-between font-mono-tech text-xs text-slate-400">
+            <span>WEEK_INDEX</span>
+            <span id="sidebar-count">0 週</span>
+          </div>
+          <div id="week-list" class="max-h-[42vh] lg:max-h-[75vh] overflow-y-auto divide-y divide-white/5"></div>
+        </aside>
+        <div id="week-detail" class="lg:col-span-8 xl:col-span-9 rounded-3xl border border-white/10 bg-[#0e131b] shadow-2xl overflow-hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CASE STUDY MODAL (When clicking a card in Portfolio Grid) -->
+  <div id="case-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-6">
+    <div class="w-full max-w-5xl max-h-[92vh] rounded-3xl border border-white/15 bg-[#0e131b] shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 bg-[#080b10] border-b border-white/10 flex items-center justify-between gap-3">
+        <div id="modal-header-meta" class="flex items-center gap-2 font-mono-tech text-xs"></div>
+        <div class="flex items-center gap-2">
+          <button id="modal-prev" type="button" class="key-cap p-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 disabled:opacity-30" title="上一週 (←)">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button id="modal-next" type="button" class="key-cap p-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 disabled:opacity-30" title="下一週 (→)">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button id="modal-close" type="button" class="ml-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-mono-tech text-white flex items-center gap-1">
+            <span>CLOSE</span> <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="modal-body" class="p-5 sm:p-8 overflow-y-auto space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE CALCULATOR MODAL (Hack ALU + Complexity 2^n) -->
+  <div id="calc-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-2xl rounded-3xl border border-white/15 bg-[#0e131b] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-[#080b10] border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-mono-tech text-xs text-amber-300">
+          <span class="led-pulse bg-amber-400"></span>
+          <span>CALC_UNIT // 計算機結構 ALU &amp; 演算法複雜度實驗室</span>
+        </div>
+        <button id="btn-close-calc" type="button" class="p-1.5 rounded-full hover:bg-white/10 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-5 pt-3 border-b border-white/10 flex gap-2 bg-[#0a0e15]">
+        <button id="calc-tab-alu" type="button" class="px-3.5 py-2 text-xs font-mono-tech rounded-t-xl border-b-2 transition-colors">Hack ALU 16-bit 模擬器</button>
+        <button id="calc-tab-comp" type="button" class="px-3.5 py-2 text-xs font-mono-tech rounded-t-xl border-b-2 transition-colors">演算法複雜度與 2ⁿ 計算機</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto">
+        <div id="calc-panel-alu" class="space-y-4">
+          <div class="lcd-panel rounded-2xl p-4 font-mono-tech">
+            <div class="flex items-center justify-between text-[11px] text-emerald-400/80 mb-1">
+              <span>HACK 16-BIT ALU OUTPUT</span>
+              <span id="alu-flags">zr=0, ng=0</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <div id="alu-out-dec" class="text-3xl font-bold text-emerald-300">0</div>
+              <div id="alu-out-bin" class="text-xs sm:text-sm text-emerald-400/90 tracking-wider">0000 0000 0000 0000</div>
+            </div>
+            <div id="alu-mnemonic" class="text-xs text-amber-300 mt-2">運算式: x + y</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-mono-tech text-slate-400 mb-1">輸入 x (16-bit 有號整數)</label>
+              <input id="alu-x" type="number" value="12" min="-32768" max="32767" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 font-mono-tech text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono-tech text-slate-400 mb-1">輸入 y (16-bit 有號整數)</label>
+              <input id="alu-y" type="number" value="5" min="-32768" max="32767" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 font-mono-tech text-sm text-white" />
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-mono-tech text-slate-400 mb-2">控制位元開關 (點擊切換 0 / 1)</div>
+            <div id="alu-bits" class="grid grid-cols-6 gap-2"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-mono-tech text-slate-400 mb-2">常用預設指令 (對應 _co Ch.02 &amp; Ch.06)</div>
+            <div id="alu-presets" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="calc-panel-comp" class="hidden space-y-4">
+          <div class="lcd-panel rounded-2xl p-4 font-mono-tech">
+            <div class="text-[11px] text-sky-400/80 mb-1">COMPLEXITY BENCHMARK (對應 _alg HW01 &amp; HW11)</div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-sm text-slate-300">問題規模 n = <strong id="comp-n-val" class="text-sky-300 text-lg">20</strong></span>
+              <span id="comp-2n-val" class="text-sm text-amber-300">2ⁿ = 1,048,576</span>
+            </div>
+          </div>
+
+          <div>
+            <input id="comp-n-slider" type="range" min="1" max="100" value="20" class="w-full accent-sky-400" />
+            <div class="flex justify-between text-[11px] font-mono-tech text-slate-500 mt-1">
+              <span>n=1</span><span>n=25</span><span>n=50</span><span>n=75</span><span>n=100 (HW01 實測點)</span>
+            </div>
+          </div>
+
+          <div id="comp-table" class="space-y-2 font-mono-tech text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] px-4 py-2.5 rounded-full bg-slate-900 border border-emerald-400/50 text-xs font-mono-tech text-emerald-300 shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // FULL GROUNDED COURSE DATA (100% from s111410501/_alg & _co + ccc115a)
+    // =========================================================================
+    const COURSES = {
+      alg: {
+        id: 'alg',
+        code: '_alg',
+        name: '演算法 (Algorithms)',
+        badgeText: 'M O D U L E   0 1   //   A L G O R I T H M S',
+        repoUrl: 'https://github.com/s111410501/_alg',
+        issuesUrl: 'https://github.com/ccc115a/_alg/issues',
+        accent: 'sky',
+        overviewSummary: '本學期演算法課程從「時間複雜度與查表優化」出發，依序涵蓋暴力列舉（SAT）、數值逼近（迭代法）、遞迴與符號微分、函數式編程（λ-演算）、動態規劃（LCS）、組合最佳化（TSP 五法）、圖論與啟發式搜尋（DFS/BFS/Dijkstra/A* 與 IC 繞線）、高維蒙地卡羅突破維度災難，最後進入計算理論（希爾伯特到庫克）與 Lean 4 形式化證明收尾。',
+        filters: [
+          { id: 'all', label: 'ALL (14週)' },
+          { id: 'basics', label: '基礎與複雜度' },
+          { id: 'search', label: '列舉與搜尋' },
+          { id: 'opt', label: '動態規劃與優化' },
+          { id: 'num', label: '數值與蒙地卡羅' },
+          { id: 'theory', label: '計算理論與 Lean 4' }
+        ],
+        weeks: [
+          {
+            id: 'alg-01', week: 'HW 01', category: 'basics', tag: 'Complexity / Memoization',
+            highlightMetric: 'O(2ⁿ) → O(n) 剪枝',
+            title: '查表法：計算 2ⁿ 的執行效率與記憶化剪枝',
+            status: '準時繳交', issueNum: '#3',
+            issueTitle: '習題 1: 查表法：請完成下列程式，看看執行效率，並寫個 README.md 說明',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/3',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/01',
+            files: ['power2n.py', 'power2n1.py', 'power2n2a.py', 'power2n2b.py', 'power2n3.py', 'README.md'],
+            motivation: '同樣是計算 2ⁿ，不同的演算法寫法在 n=100 時會產生「瞬間算完」與「跑到宇宙毀滅都算不完」的極端差距。這週透過四種實作，直觀體會時間複雜度與「以空間換時間（查表法）」的威力。',
+            talkingPoints: [
+              '我們實作了四種計算 2ⁿ 的版本，並以 n = 100 進行效能實測與複雜度推導。',
+              '方法 2a 寫成 power2n(n-1) + power2n(n-1)，每次呼叫分裂成兩個子任務，形成 2ⁿ 葉節點的遞迴樹，n=100 時需要超過 10¹⁴ 年，程式會直接卡死。',
+              '方法 3 保留完全相同的雙分支架構，但加入 Hash Table 字典查表（Memoization）：第一分支算完後存入快取，第二分支 O(1) 直接取值，瞬間把指數樹剪枝成線性 O(n)（僅約 0.000040 秒）。',
+              '方法 1 直接用 Python 內建 2**n（底層 C 語言快速冪與位移），時間複雜度 O(log n)、空間 O(1)，耗時低於 0.000005 秒最快。'
+            ],
+            architectureSteps: [
+              '方法 1 (2**n)：C 語言實作快速冪，O(log n) 時間、O(1) 空間。',
+              '方法 2a (雙分支無快取)：f(n-1)+f(n-1)，大量重複子問題，O(2ⁿ)。',
+              '方法 2b (單分支遞迴)：2*f(n-1)，線性遞迴深度 n，O(n)。',
+              '方法 3 (遞迴 + 查表)：Hash Table 記錄已算過的 n，消除重複子樹，O(n)。'
+            ],
+            codeLang: 'Python (power2n.py)',
+            codeSnippet: `def power2n_2a(n):
+    if n == 0: return 1
+    return power2n_2a(n - 1) + power2n_2a(n - 1)  # O(2^n) 指數爆炸
+
+memo = {0: 1}
+def power2n_3(n):
+    if n in memo: return memo[n]                  # 查表剪枝 O(1)
+    memo[n] = power2n_3(n - 1) + power2n_3(n - 1) # 降至 O(n)
+    return memo[n]`,
+            tableHeaders: ['方法名稱', '核心實作', '時間複雜度', '空間複雜度', 'n = 100 實測耗時'],
+            tableRows: [
+              ['方法 1 (power2n1)', '2**n (底層快速冪)', 'O(log n)', 'O(1)', '< 0.000005 秒'],
+              ['方法 2a (power2n2a)', 'f(n-1) + f(n-1)', 'O(2ⁿ)', 'O(n)', '卡死 (> 10¹⁴ 年)'],
+              ['方法 2b (power2n2b)', '2 * f(n-1)', 'O(n)', 'O(n)', '≈ 0.000025 秒'],
+              ['方法 3 (power2n3)', '查表 + f(n-1) + f(n-1)', 'O(n)', 'O(n)', '≈ 0.000040 秒']
+            ],
+            connection: '這週學到的「重複子問題 + 查表快取」正是第 7 週動態規劃（DP）的核心精神。'
+          },
+          {
+            id: 'alg-02', week: 'HW 02', category: 'basics', tag: 'Recurrence / Big-O',
+            highlightMetric: '手寫遞迴方程式推導',
+            title: '複雜度分析：遞迴方程式數學求解',
+            status: '準時繳交', issueNum: '#4',
+            issueTitle: '習題 2 : 複雜度：求解下列遞迴方程式，看看對應的演算法複雜度是多少',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/4',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/02',
+            files: ['02-1.jpg', '02-2.jpg'],
+            motivation: '寫出遞迴程式後，如何從數學上精確推導出它的漸進時間複雜度（Big-O），而不只是靠感覺猜測？本週透過手寫展開遞迴方程式來建立嚴謹的分析能力。',
+            talkingPoints: [
+              '針對老師出的多道遞迴方程式 T(n)，逐層展開代入（Substitution / Recursion Tree）找出規律。',
+              '區分不同分支係數與問題縮小比例（如 T(n)=T(n-1)+c、T(n)=2T(n/2)+n 等）所對應的 O(n)、O(n log n)、O(2ⁿ) 級別。',
+              '將完整手寫推導過程整理成兩頁筆記圖檔（02-1.jpg、02-2.jpg）上傳倉庫。'
+            ],
+            architectureSteps: [
+              '展開法（Iterative Substitution）：將 T(n) 不斷替換直到邊界條件 T(1)。',
+              '遞迴樹法（Recursion Tree）：計算每層工作量與總樹高。',
+              '主定理（Master Theorem）：快速判定 T(n) = aT(n/b) + f(n) 的複雜度級別。'
+            ],
+            tableHeaders: ['繳交檔案', '格式', '內容說明'],
+            tableRows: [
+              ['02-1.jpg', '手寫推導掃描圖', '遞迴方程式展開與漸進複雜度求解（第一頁）'],
+              ['02-2.jpg', '手寫推導掃描圖', '遞迴方程式展開與漸進複雜度求解（第二頁）']
+            ],
+            connection: '為後續分析第 5 週河內塔、第 7 週 LCS、第 9 週搜尋演算法奠定複雜度推導基礎。'
+          },
+          {
+            id: 'alg-03', week: 'HW 03', category: 'search', tag: 'Brute Force / SAT',
+            highlightMetric: '2ⁿ 真值表窮舉 CNF',
+            title: '列舉＋暴力：二進位真值表求解 SAT 問題',
+            status: '準時繳交', issueNum: '#5',
+            issueTitle: '第三週習題：列舉＋暴力',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/5',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/03',
+            files: ['sat.py', 'README.md'],
+            motivation: '許多組合與邏輯問題沒有簡單的公式解，最直接的基準線（Baseline）就是「系統性列舉所有可能並逐一驗證」。SAT（布林可滿足性問題）正是這類問題的代表。',
+            talkingPoints: [
+              '用 Python 的 list 與 tuple 設計出清楚的合取範式（CNF）資料結構：變數為整數 0, 1, ...，Literal 為 (var, has_not)，Clause 為 OR、Formula 為 AND。',
+              '給定 n 個布林變數共有 2ⁿ 種 True/False 組合，程式透過遞迴/二進位列舉產生完整真值表並代入驗算。',
+              '設計了四組涵蓋所有邊界情況的測試：XOR（2 組解）、單一解、矛盾式（UNSAT 無解）與恆真式（8 組全成立）。'
+            ],
+            architectureSteps: [
+              '資料結構：Literal = (var, neg) → Clause = list[Literal] (any) → Formula = list[Clause] (all)。',
+              '邏輯求值：eval_literal() → eval_clause() → eval_formula()。',
+              '窮舉搜尋：truth_table(n) 枚舉所有 2ⁿ 組布林指派並印出滿足條件的解。'
+            ],
+            codeLang: 'Python (sat.py)',
+            codeSnippet: `def eval_literal(lit, truth):
+    var, neg = lit
+    v = truth[var]
+    return (not v) if neg else v
+
+def eval_clause(clause, truth):
+    return any(eval_literal(lit, truth) for lit in clause)
+
+def eval_formula(formula, truth):
+    return all(eval_clause(c, truth) for c in formula)`,
+            tableHeaders: ['測試案例', 'CNF 公式', '求解結果'],
+            tableRows: [
+              ['案例 1 (XOR)', '(x0∨x1) ∧ (~x0∨~x1)', '找到 2 組解 (x0=1,x1=0) 與 (x0=0,x1=1)'],
+              ['案例 2 (單一解)', '(x0∨x1) ∧ (~x0∨x1) ∧ (x0∨~x1)', '只有 1 組解 (x0=1, x1=1)'],
+              ['案例 3 (矛盾式)', '四個子句分別排除一種組合', '無解 (UNSAT)'],
+              ['案例 4 (恆真式)', '每個子句同時含 x 與 ~x', '恆真，全部 2³ = 8 組皆為解']
+            ],
+            connection: 'SAT 在第 12 週計算理論中再次登場——Cook-Levin 定理證明它就是史上第一個 NP-Complete 問題！'
+          },
+          {
+            id: 'alg-04', week: 'HW 04', category: 'basics', tag: 'Numerical Iteration',
+            highlightMetric: '4 步收斂 √2 ≈ 1.4142',
+            title: '迭代法：數值逼近、固定點與牛頓法',
+            status: '補交（附請假證明）', issueNum: '#6',
+            issueTitle: '第四週習題 -- 迭代法',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/6',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/04',
+            files: ['iterative3.py', 'README.md'],
+            motivation: '工程與數學上大量問題（如高次方程式求根、電路穩態）沒有簡單的解析公式，但「從舊近似值算出新近似值」的修正規則卻很明確，這就是迭代法的核心價值。',
+            talkingPoints: [
+              '迭代法公式為 xₙ₊₁ = g(xₙ)，不求一步到位，而是靠持續縮小誤差直到滿足停止條件 |xₙ₊₁ - xₙ| < ε。',
+              '在 iterative3.py 中以三次方程式 f(x) = x³ - 2x - 5 = 0 為例，實作並比較「固定點迭代」與「牛頓切線法 (Newton-Raphson)」。',
+              '在 README 中以希羅法（Heron\'s method）求 √2 示範：從 x₀=1.0 出發，僅 4 次迭代就收斂到 1.4142136；並對比迭代法（固定 O(1) 空間）與遞迴法（需 Call Stack）。'
+            ],
+            architectureSteps: [
+              '固定點迭代：把 f(x)=0 改寫為 x = g(x) = (2x+5)^(1/3)，線性收斂。',
+              '牛頓法加速：g(x) = x - f(x)/f\'(x)，利用切線斜率達到二次收斂。',
+              '收斂與發散控制：設定誤差容限 ε 與最大迭代次數上限防止無窮迴圈。'
+            ],
+            codeLang: 'Python (iterative3.py)',
+            codeSnippet: `# 牛頓法 (Newton-Raphson) 求 x^3 - 2x - 5 = 0 的實根
+def newton_step(x):
+    fx = x**3 - 2*x - 5
+    dfx = 3*(x**2) - 2
+    return x - fx / dfx`,
+            tableHeaders: ['迭代次數 n', '近似值 xₙ (希羅法求 √2)', '誤差收斂狀態'],
+            tableRows: [
+              ['0', '1.0', '初始猜測值'],
+              ['1', '1.5', '第一次迭代修正'],
+              ['2', '≈ 1.4166667', '誤差 < 0.003'],
+              ['3', '≈ 1.4142157', '誤差 < 0.000003'],
+              ['4', '≈ 1.4142136', '達到精度要求，停止迭代']
+            ]
+          },
+          {
+            id: 'alg-05', week: 'HW 05', category: 'basics', tag: 'Recursion / FP / SymDiff',
+            highlightMetric: 'AST 符號微分引擎',
+            title: '遞迴、函數式編程與符號微分引擎',
+            status: '準時繳交', issueNum: '#7',
+            issueTitle: '第五週習題 -- 遞迴，函數式編程',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/7',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/05',
+            files: ['hanoi_recursive.py', 'hanoi_iterative.py', 'map_filter_reduce_bubble.py', 'sym_diff_recursive.py', 'README.md'],
+            motivation: '本週一次探索三種程式典範：遞迴 vs 迭代的結構轉換、函數式編程（FP）把函式當成資料傳遞，以及如何用遞迴優雅地處理「樹狀語法結構」（符號微分）。',
+            talkingPoints: [
+              '河內塔雙版本對照：遞迴版只需幾行就能表達「把 n-1 個盤子搬到輔助柱」的結構；迭代版則用迴圈與位元規則模擬移動步驟。',
+              '函數式編程實作：不依賴內建函式，自己手刻 my_map、my_filter、my_reduce 與泡泡排序，體會不可變資料流與高階函式。',
+              '符號微分 sym_diff_recursive.py：把數學式表示為 tuple 語法樹，遞迴套用加減乘除、鏈鎖律、三角函數（sin/cos/tan）、指數與對數（exp/ln/sqrt）的微分規則，並透過運算子優先序 _prec() 漂亮印出結果。'
+            ],
+            architectureSteps: [
+              '河內塔：hanoi_recursive.py (O(2ⁿ) 移動) vs hanoi_iterative.py。',
+              '高階函數：my_map / my_filter / my_reduce 封裝迴圈邏輯。',
+              '符號微分 AST：expr = (\'*\', u, v) → (\'+\', (\'*\', du, v), (\'*\', u, dv))。'
+            ],
+            codeLang: 'Python (sym_diff_recursive.py)',
+            codeSnippet: `def sym_diff(expr):
+    if is_number(expr): return 0
+    if is_var(expr):    return 1
+    op = expr[0]
+    if op == '+': return ('+', sym_diff(expr[1]), sym_diff(expr[2]))
+    if op == '*': # 乘積法則: u'v + uv'
+        _, u, v = expr
+        return ('+', ('*', sym_diff(u), v), ('*', u, sym_diff(v)))`,
+            tableHeaders: ['檔案', '主題', '核心實作內容'],
+            tableRows: [
+              ['hanoi_recursive.py', '遞迴思維', '三柱河內塔遞迴解法'],
+              ['hanoi_iterative.py', '迭代轉換', '無遞迴迴圈版河內塔'],
+              ['map_filter_reduce_bubble.py', '函數式編程', '自製 my_map / my_filter / my_reduce 與排序'],
+              ['sym_diff_recursive.py', '符號微分', '支援 +,-,*,/,^,neg,sin,cos,tan,exp,ln,sqrt 求導']
+            ]
+          },
+          {
+            id: 'alg-06', week: 'HW 06', category: 'theory', tag: 'Lambda Calculus',
+            highlightMetric: 'β-歸約 + α-轉換解譯器',
+            title: 'Lambda Calculus 解譯器實作',
+            status: '準時繳交', issueNum: '#8',
+            issueTitle: '第六週習題 -- Lambda Calculus',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/8',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/06',
+            files: ['01-lambda/lambda_calculus.py', 'README.md'],
+            motivation: '在沒有數字、沒有 if/else、沒有迴圈、甚至沒有硬體的情況下，光靠「單參數匿名函數」能不能做出完整的計算系統？邱奇（Alonzo Church）的 λ-演算證明了可以！',
+            talkingPoints: [
+              '用 Python 打造完整的無類型 λ-演算解譯器，包含 Tokenizer、遞迴下降 Parser、AST 節點（Var, Abs, App）與 β-歸約引擎。',
+              '實作關鍵難點「避免變數捕獲（Variable Capture）」：在代入前先檢查自由變數集合，必要時執行 α-conversion 重新命名參數。',
+              '內建環境支援 TRUE、FALSE、ZERO、SUCC、PLUS 等全域名稱展開，能逐步印出 β-歸約計算過程。'
+            ],
+            architectureSteps: [
+              'AST 三元素：Var(name) 變數、Abs(param, body) 抽象、App(func, arg) 應用。',
+              'α-轉換（Alpha-conversion）：重新命名綁定變數以防止代入時自由變數被誤捕獲。',
+              'β-歸約（Beta-reduction）：將 (λx. E) A 化簡為 E[x := A]，重複直到正規形式。'
+            ],
+            codeLang: 'Python (lambda_calculus.py)',
+            codeSnippet: `class Var(Expr): ...   # 變數: x
+class Abs(Expr): ...   # 抽象: (λx. body)
+class App(Expr): ...   # 應用: (func arg)
+# TRUE = λx. λy. x   | ZERO = λf. λx. x
+# SUCC = λn. λf. λx. f (n f x)`,
+            tableHeaders: ['元件 / 概念', '意義', '範例'],
+            tableRows: [
+              ['Var(name)', '變數識別字', 'x'],
+              ['Abs(param, body)', '匿名函式定義', '(λx. x)'],
+              ['App(func, arg)', '函式套用呼叫', '(f x)'],
+              ['α-轉換 & β-歸約', '安全變數代入與化簡', '驅動 Church 數加法與邏輯運算']
+            ],
+            connection: '這個 Python 版解譯器在第 14 週被我用 Lean 4 重新實作並做編譯期驗證！'
+          },
+          {
+            id: 'alg-07', week: 'HW 07', category: 'opt', tag: 'Dynamic Programming',
+            highlightMetric: 'LCS O(mn) vs 指數暴力',
+            title: '動態規劃與文字算法：LCS vs 暴力枚舉',
+            status: '準時繳交', issueNum: '#11',
+            issueTitle: '第七週習題 -- 動態規劃與文字算法',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/11',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/07',
+            files: ['lcs_dp.py', 'lcs_brute.py', 'README.md'],
+            motivation: '軟體開發常用的 git diff 檔案比對與生物資訊基因序列比對，底層核心就是「最長共同子序列（LCS）」。這週透過實作 DP 與暴力法，驗證空間換時間的威力。',
+            talkingPoints: [
+              '子序列不要求連續但必須保持原有順序，例如 A="AGGTAB" 與 B="GXTXAYB" 的 LCS 為 "GTAB"（長度 4）。',
+              '暴力法 lcs_brute.py 必須枚舉其中一個字串的所有 2^min(m,n) 個子序列並逐一比對，字串長度超過 20 就幾乎算不完。',
+              '動態規劃 lcs_dp.py 建立 (m+1)×(n+1) 表格，利用重疊子問題與最佳子結構，把時間複雜度從指數級壓縮到多項式 O(mn)。'
+            ],
+            architectureSteps: [
+              '狀態定義：dp[i][j] = A[0..i-1] 與 B[0..j-1] 的 LCS 長度。',
+              '轉移方程：若 A[i-1]==B[j-1]，dp[i][j] = dp[i-1][j-1] + 1；否則取 max(dp[i-1][j], dp[i][j-1])。',
+              '空間優化方向：若只需長度不需回溯字元，可用滾動陣列將空間壓至 O(min(m,n))。'
+            ],
+            codeLang: 'Python (lcs_dp.py)',
+            codeSnippet: `dp = [[0] * (n + 1) for _ in range(m + 1)]
+for i in range(1, m + 1):
+    for j in range(1, n + 1):
+        if A[i - 1] == B[j - 1]:
+            dp[i][j] = dp[i - 1][j - 1] + 1
+        else:
+            dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])`,
+            tableHeaders: ['比較面向', '動態規劃 (lcs_dp.py)', '暴力枚舉 (lcs_brute.py)'],
+            tableRows: [
+              ['解題思路', '最優子結構 + 重疊子問題建表快取', '窮舉所有子序列逐一檢查'],
+              ['時間複雜度', 'O(mn)（多項式時間）', 'O(max(m,n) · 2^min(m,n))（指數時間）'],
+              ['空間複雜度', 'O(mn)（可優化至 O(min(m,n))）', 'O(min(m,n))'],
+              ['實用性', '高（diff、版本比對、基因比對）', '極低（min(m,n) > 20 即無法完成）']
+            ]
+          },
+          {
+            id: 'alg-08', week: 'HW 08', category: 'opt', tag: 'Optimization / TSP',
+            highlightMetric: 'TSP 5 種演算法對比',
+            title: '優化算法：TSP 旅行推銷員五種方法比較',
+            status: '準時繳交', issueNum: '#12',
+            issueTitle: '第八週習題 -- 優化算法',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/12',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/08',
+            files: ['01_greedy_nearest_neighbor.py', '02_hill_climbing.py', '03_simulated_annealing.py', '04_gradient_descent_tsp.py', '05_improved_2opt.py', 'README.md'],
+            motivation: 'NP-Hard 問題（如 TSP）當城市數增加時無法窮舉所有 (n-1)!/2 條路線，因此需要啟發式與最佳化演算法在合理時間內逼近全域最佳解。',
+            talkingPoints: [
+              '統一使用 7 個固定城市座標（(0,0), (1,2), (3,1), (6,2), (7,0), (5,-2), (2,-1)）作為基準測試，公平比較五種策略。',
+              '貪婪法（Nearest Neighbor）速度最快但對起點敏感、極易陷入局部最優；爬山法（Hill Climbing）只接受更短路徑，遇到山谷就卡住。',
+              '模擬退火法（Simulated Annealing）借鑑金屬退火物理原理：高溫時以 exp(-ΔE/T) 機率接受較差解來跳脫局部最優，隨溫度下降收斂。',
+              '2-opt 混合改良法先用貪婪法取不錯的初始解，再反覆執行 2-opt 邊交換消除交叉路徑，兼顧速度與品質。'
+            ],
+            architectureSteps: [
+              '建構式：01 貪婪最近鄰居法，一步步挑選最近未訪城市。',
+              '純局部搜尋：02 爬山法與 04 離散梯度下降（最陡下降）。',
+              '機率式跳脫：03 模擬退火法（降溫排程 + Metropolis 準則）。',
+              '混合策略：05 貪婪初始解 + 2-opt 局部改良直到無任何改善。'
+            ],
+            codeLang: 'Python (03_simulated_annealing.py)',
+            codeSnippet: `delta = new_cost - current_cost
+if delta < 0 or random.random() < math.exp(-delta / temp):
+    current_tour = new_tour
+    current_cost = new_cost`,
+            tableHeaders: ['檔案與演算法', '類型', '搜尋策略與優缺點'],
+            tableRows: [
+              ['01 貪婪法 (Nearest Neighbor)', '建構式', '每次選最近城市；極快但極易陷局部最優'],
+              ['02 爬山法 (Hill Climbing)', '局部搜尋', '2-opt 鄰域只接受改善解；無法跳出局部最優'],
+              ['03 模擬退火 (Simulated Annealing)', 'Metaheuristic', '允許機率接受較差解，能跳脫局部最優'],
+              ['04 梯度下降 (離散近似)', '局部搜尋', '採樣鄰域選最大改善方向（最陡下降）'],
+              ['05 2-opt 改良法', '混合式', '貪婪初始解 + 反覆 2-opt 消除交叉路徑']
+            ]
+          },
+          {
+            id: 'alg-09', week: 'HW 09', category: 'search', tag: 'DFS / BFS / A* / Routing',
+            highlightMetric: 'A* 僅展開 193 節點 3/3 成功',
+            title: '搜尋算法：五大經典問題與 IC 電路繞線',
+            status: '準時繳交', issueNum: '#13',
+            issueTitle: '第九週習題 -- 搜尋算法',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/13',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/09',
+            files: ['01_maze_dfs.py', '02_river_crossing_bfs.py', '03_eight_queens_dfs.py', '04_npc_astar.py', '05_ic_routing.py', 'README.md'],
+            motivation: '搜尋演算法是人工智慧、遊戲尋路與電子設計自動化（EDA）的核心。本週實作五個橫跨無權圖、狀態空間、約束滿足與加權繞線的經典問題。',
+            talkingPoints: [
+              '前四題分別展現各自最適合的搜尋策略：老鼠走迷宮（DFS 回溯）、狼羊甘藍菜過河（BFS 求最少步數）、八皇后（DFS + 集合剪枝）、NPC 尋路（A* 加權網格）。',
+              '第五題「IC 電路繞線 (05_ic_routing.py)」在 20×12 含障礙與高成本區的網格上循序繞接 3 條 net，直接實測四種搜尋演算法的差距。',
+              '實驗結果非常震撼：DFS 因為不保證最短路而到處亂繞，堵死後續線道，成功率只有 1/3！',
+              'BFS、Dijkstra 與 A* 全數達成 3/3 成功率；而 A* 靠著曼哈頓距離啟發函數 f = g + h，僅展開 193 個節點（幾乎是 Dijkstra 398 個的一半），就拿到了最低總成本 74 與最短總線長 66。'
+            ],
+            architectureSteps: [
+              'DFS（Stack/遞迴）：O(V+E)，省空間但不保證最短路（迷宮、八皇后）。',
+              'BFS（Queue）：O(V+E)，無權圖保證最少步數（過河、Lee 繞線）。',
+              'Dijkstra（Min-Heap）：O((V+E) log V)，保證加權最低總成本。',
+              'A*（Min-Heap + h）：f(n) = g(n) + h(n)，兼具最佳性與高搜尋效率。'
+            ],
+            codeLang: 'Python (05_ic_routing.py)',
+            codeSnippet: `h = abs(nx - goal[0]) + abs(ny - goal[1])
+heapq.heappush(pq, (new_g + h, new_g, (nx, ny)))`,
+            tableHeaders: ['IC 繞線演算法', '成功率', '總線長', '總成本', '展開節點數'],
+            tableRows: [
+              ['BFS (Lee 演算法)', '3 / 3', '66', '76', '339'],
+              ['DFS (深度優先)', '1 / 3', '69', '73', '149'],
+              ['Dijkstra', '3 / 3', '68', '74', '398'],
+              ['A* (曼哈頓啟發)', '3 / 3', '66', '74', '193']
+            ]
+          },
+          {
+            id: 'alg-10', week: 'HW 10', category: 'basics', tag: 'Midterm Checkpoint',
+            highlightMetric: '第 1–9 週進度檢核完成',
+            title: '期中檢驗表：第 1–9 週進度與繳交彙整',
+            status: '期中檢查點', issueNum: '#1',
+            issueTitle: '期中作業：請完成本課程 11/15 日之前的平時作業',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/1',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/10',
+            files: ['README.md'],
+            motivation: '依照課程期中檢核規範，完整盤點 11/15 前所有平時作業的完成度、出席紀錄與倉庫連結。',
+            talkingPoints: [
+              '建立期中總覽表，逐週核對 HW01 至 HW09 的程式碼、README 與出席狀態。',
+              '第 4 週（迭代法）因請假補交並附上請假證明（請假證明.png），其餘 8 週皆有上課且準時繳交。',
+              '確認所有程式皆可獨立執行並附帶完整測試輸出。'
+            ],
+            architectureSteps: [
+              '第 1–3 週：基礎複雜度與暴力窮舉（準時）。',
+              '第 4 週：數值迭代逼近（補交附請假證明）。',
+              '第 5–9 週：遞迴/FP、λ-演算、DP、TSP 優化、搜尋算法（全數準時）。'
+            ],
+            tableHeaders: ['週次範圍', '涵蓋主題', '繳交狀態'],
+            tableRows: [
+              ['第 1–3 週', '查表法、複雜度、列舉暴力 SAT', '有上課且準時繳交'],
+              ['第 4 週', '迭代法', '補交且附上請假證明'],
+              ['第 5–9 週', '遞迴/FP、λ演算、DP、TSP優化、搜尋算法', '有上課且準時繳交']
+            ]
+          },
+          {
+            id: 'alg-11', week: 'HW 11', category: 'num', tag: 'Monte Carlo / 100D',
+            highlightMetric: '100 維誤差僅 2.62e-02',
+            title: '數值微積分與高維蒙地卡羅（突破維度災難）',
+            status: '準時繳交', issueNum: '#14',
+            issueTitle: '第十一週習題-蒙地卡羅隨機法',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/14',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/11',
+            files: ['01_single_variable.py', '02_multi_variable.py', 'README.md'],
+            motivation: '在 1 維或 2 維空間，黎曼積分精準又快；但進入機器學習或物理模擬常見的 100 維空間時，傳統格點法會遭遇「維度災難」，必須靠蒙地卡羅隨機採樣突圍。',
+            talkingPoints: [
+              '只用 Python 標準函式庫實作單變數有限差分（前向/後向 O(h)、中心 O(h²)）、n 變數梯度、黎曼超體積積分與蒙地卡羅積分。',
+              '維度災難實證：在 100 維空間就算每維只切 2 格（steps=2），格點總數高達 2¹⁰⁰ ≈ 1.27 × 10³⁰，每秒算 10 億點也要 4 × 10¹³ 年（程式設 MAX_GRID_POINTS=2,000,000 保護機制）。',
+              '蒙地卡羅法的收斂速度 O(1/√N) 與維度無關！計算 100 維 f(x)=∑xᵢ²（解析解 100/3 = 33.3333），10 萬個隨機樣本僅花 1~2 秒就估出 33.3071（誤差僅 0.0262）。'
+            ],
+            architectureSteps: [
+              '有限差分：中心差分 (f(x+h)-f(x-h))/(2h) 誤差 O(h²)，但 h 過小 (1e-12) 會觸發浮點數捨入誤差反彈。',
+              '黎曼超體積：格點數 = stepsⁿ，隨維度 n 指數爆炸。',
+              '蒙地卡羅法：在超立方體內均勻隨機撒 N 點取平均乘上體積，誤差 O(1/√N) 不受維度影響。'
+            ],
+            codeLang: 'Python (02_multi_variable.py)',
+            codeSnippet: `total = 0.0
+for _ in range(samples):
+    pt = [random.uniform(a, b) for a, b in zip(low, high)]
+    total += f(pt)
+estimate = hypervolume(low, high) * (total / samples)`,
+            tableHeaders: ['維度 n (解析解 n/3)', '黎曼法估計 (誤差)', '蒙地卡羅 10 萬樣本 (誤差)'],
+            tableRows: [
+              ['n = 1 (0.3333)', '0.33333333 (8.33e-10)', '0.33223605 (1.10e-03)'],
+              ['n = 2 (0.6667)', '0.66666481 (1.85e-06)', '0.66407332 (2.59e-03)'],
+              ['n = 5 (1.6667)', '1.66250000 (4.17e-03)', '1.66013200 (6.53e-03)'],
+              ['n = 100 (33.3333)', '25.00000000 (8.33e+00, steps=1)', '33.30710669 (2.62e-02)']
+            ]
+          },
+          {
+            id: 'alg-12', week: 'HW 12', category: 'theory', tag: 'Theory of Computation',
+            highlightMetric: '18 KB 計算理論六章筆記',
+            title: '計算理論學習筆記：從希爾伯特到圖靈與庫克',
+            status: '準時繳交', issueNum: '#15',
+            issueTitle: '第十二週習題-解說本週上課的計算理論內容',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/15',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/12',
+            files: ['README.md'],
+            motivation: '寫了這麼多程式之後，退一步問最根本的問題：「到底什麼問題是電腦能算的？什麼問題算得出來卻永遠算不完？」',
+            talkingPoints: [
+              '將上課內容整理成超過 18 KB 的完整學習筆記，依歷史脈絡串起六位大師：希爾伯特 → 哥德爾 → 丘奇 → 圖靈 → 喬姆斯基 → 庫克。',
+              '先看可計算性極限：哥德爾不完備定理打破數學徹底機械化的夢想；丘奇（λ-演算）與圖靈（圖靈機）各自定義「可計算」，卻都證明了停機問題不可判定（Rice 定理更指出幾乎所有非平凡語意性質皆不可判定）。',
+              '再看形式語言與複雜度：喬姆斯基階層（Type 3 正規 → Type 0 遞歸可枚舉）對應四種自動機；最後庫克（Cook-Levin 定理）把圖靈機計算歷程編碼成布林公式，證明 SAT 是第一個 NP-Complete 問題。'
+            ],
+            architectureSteps: [
+              '等價的計算模型：μ-遞歸函數、λ-演算、圖靈機、細胞自動機在「能不能算」上完全等價。',
+              '喬姆斯基階層：Type 3 (有限自動機) ⊂ Type 2 (下推自動機) ⊂ Type 1 (線性有界) ⊂ Type 0 (圖靈機)。',
+              '複雜度版圖：P ⊆ NP ⊆ PSPACE ⊆ EXPTIME（已知 P ≠ EXPTIME，但 P vs NP 仍是世紀難題）。'
+            ],
+            tableHeaders: ['章節 / 大師', '年代', '一句話重點與關鍵字'],
+            tableRows: [
+              ['01 希爾伯特', '1900s', '想讓數學完全機械化（希爾伯特綱領、23 道問題）'],
+              ['02 哥德爾', '1931', '納入皮亞諾算術的系統必不完備（哥德爾數、真卻不可證）'],
+              ['03 丘奇', '1936', '不靠硬體也能計算，但 λ 項等價不可判定（Church Numerals）'],
+              ['04 圖靈', '1936', '定義計算極限，停機問題不可判定（通用圖靈機 U(x)）'],
+              ['05 喬姆斯基', '1956', '語法限制越嚴所需機器越簡單（Chomsky Hierarchy, aⁿbⁿcⁿ）'],
+              ['06 庫克', '1971', '有些問題算得出但算不完（P/NP、多項式歸約、Cook-Levin SAT）']
+            ]
+          },
+          {
+            id: 'alg-13', week: 'HW 13', category: 'theory', tag: 'Lean 4 / Curry-Howard',
+            highlightMetric: '形式化排序正確性證明',
+            title: 'Lean 4 形式化數學證明入門 (Curry-Howard)',
+            status: '準時繳交', issueNum: '#16',
+            issueTitle: '第十三週習題-請用 AI 和 minilib ，學習 lean 數學證明',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/16',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/13',
+            files: ['01_basics.lean', '02_proofs.lean', '03_lists_sort.lean', '04_computability.lean', 'README.md'],
+            motivation: '傳統程式測試只能抽樣驗證「跑過這幾筆是對的」，但數學定理與關鍵演算法需要「對所有輸入都絕對正確」的保證，這正是 Lean 4 證明輔助器的強項。',
+            talkingPoints: [
+              '一句話理解 Lean：「證明 = 造出一個型別正確的程式」（Curry-Howard 對應）。命題是型別（Prop），證明是該型別的值，通過 kernel 型別檢查就代表證明完成。',
+              '在 03_lists_sort.lean 中不只實作插入排序，還用歸納法正式證明了 length_insertionSort：排序後串列長度絕對不變。',
+              '在 04_computability.lean 中連結第 12 週計算理論：用 Lean 寫出 Church 數運算、二進位紙帶加一圖靈機，並體驗 Lean 要求總函數（total function）與 partial 的限制。'
+            ],
+            architectureSteps: [
+              '01_basics.lean：#eval 求值、pattern matching、structure、inductive、高階函數。',
+              '02_proofs.lean：掌握 rfl、decide、simp、omega、intro/apply、rw 與 induction。',
+              '03_lists_sort.lean：實作插入排序並證明 length_insert 與 length_insertionSort。',
+              '04_computability.lean：Church 數加減乘與二進位加一模擬。'
+            ],
+            codeLang: 'Lean 4 (03_lists_sort.lean)',
+            codeSnippet: `theorem length_insert (x : Nat) (xs : List Nat) :
+    (insert x xs).length = xs.length + 1 := by
+  induction xs with
+  | nil => rfl
+  | cons y ys ih =>
+    simp only [insert]
+    split
+    · rfl
+    · simp [ih]`,
+            tableHeaders: ['檔案', '主題', '核心實作與定理'],
+            tableRows: [
+              ['01_basics.lean', 'Lean 4 基礎', '函數定義、結構、歸納型別與 map/filter/foldl'],
+              ['02_proofs.lean', '定理證明入門', 'rfl, decide, simp, omega, induction 與 #print axioms'],
+              ['03_lists_sort.lean', '排序正確性', '插入排序實作 + 證明排序不改變串列長度'],
+              ['04_computability.lean', '計算本質', 'Church 數運算、二進位加一圖靈機、partial 限制']
+            ]
+          },
+          {
+            id: 'alg-14', week: 'HW 14', category: 'theory', tag: 'Lean 4 Final Project',
+            highlightMetric: 'Kernel 全量驗證 λ-演算',
+            title: 'Lean 4 期末專案：形式化 Lambda Calculus',
+            status: '準時繳交', issueNum: '#17',
+            issueTitle: '第十四週習題-請用 lean 做一個專案',
+            issueUrl: 'https://github.com/ccc115a/_alg/issues/17',
+            repoPath: 'https://github.com/s111410501/_alg/tree/main/homework/14',
+            files: ['lambda_calculus.lean', 'README.md'],
+            motivation: '把第 6 週的 Python 版 λ-演算解譯器，用第 13 週學到的 Lean 4 徹底重做一遍，讓計算理論、函數式編程與形式化驗證在期末專案合流！',
+            talkingPoints: [
+              '在 Lean 4 中用 inductive Term 定義 λ-項的抽象語法樹（var / abs / app），省去手寫 parser 的繁瑣，同時獲得編譯期型別安全。',
+              '實作避免變數捕獲的代入（substWith 對應表一趟完成）、正規序（normal order）β-歸約 step 與帶 fuel 的 normalize / trace。',
+              '最大突破是「用 kernel 驗證而不只是抽樣」：寫出 `example ... := by decide`，讓 Lean 核心直接驗證 Church 算術（PLUS 2 3 = 5、MULT 2 3 = 6、EXP 2 3 = 8）全部正確！'
+            ],
+            architectureSteps: [
+              'AST：inductive Term | var (name : String) | abs (x : String) (b : Term) | app (f a : Term)。',
+              '代入引擎：freeVars 檢查 + substWith 一趟安全重新命名。',
+              '歸約與巨集：支援 TRUE/FALSE/NOT/AND/OR/ZERO..THREE/SUCC/PLUS/MULT/EXP。',
+              'Kernel 驗證：by decide 在編譯期完成全量計算檢查。'
+            ],
+            codeLang: 'Lean 4 (lambda_calculus.lean)',
+            codeSnippet: `inductive Term where
+  | var : String → Term
+  | abs : String → Term → Term
+  | app : Term → Term → Term
+  deriving Repr, BEq, DecidableEq
+
+example : churchToNat (normalize 100 (ap (ap PLUS TWO) THREE)) = some 5 := by decide`,
+            tableHeaders: ['比較面向', 'Python 版 (HW 06)', 'Lean 4 版 (HW 14)'],
+            tableRows: [
+              ['語法樹', 'class Expr 與子類別', 'inductive Term (var / abs / app)'],
+              ['代入策略', '先 alpha-rename 再代入（兩趟）', '用 σ 對應表一趟完成'],
+              ['終止性保證', '靠 max_steps 避免發散', 'step 為總函數；normalize 使用 fuel'],
+              ['驗證層級', 'print 人工抽樣看輸出', '#eval + by decide 讓 kernel 編譯期驗證']
+            ]
+          }
+        ]
+      },
+      co: {
+        id: 'co',
+        code: '_co',
+        name: '計算機結構 (Computer Organization)',
+        badgeText: 'M O D U L E   0 2   //   C O M P U T E R   O R G .',
+        repoUrl: 'https://github.com/s111410501/_co',
+        issuesUrl: 'https://github.com/ccc115a/_co/issues',
+        accent: 'emerald',
+        overviewSummary: '本學期計算機結構課程遵循 Nand2Tetris 經典「由底而上（Bottom-Up）」路線，從一顆 Nand 邏輯閘出發，親手用 HDL 打造組合邏輯、ALU、RAM16K 與 Hack CPU；期中透過 veryl2chip EDA 體驗現代 FPGA/ASIC 合成與時序分析；下半學期則「由上而下」實作 Hack Assembler、網頁版 VM Translator、Jack Compiler 與剖析 Jack OS，最終在 Week 14 完整貫通五層架構。',
+        layers: [
+          { id: 'all', label: 'ALL 5 層 (全學期)' },
+          { id: 'L1', label: 'L1: OS + Compiler' },
+          { id: 'L2', label: 'L2: Virtual Machine' },
+          { id: 'L3', label: 'L3: Machine (CPU/ASM)' },
+          { id: 'L4', label: 'L4: Reg + Mem + ALU' },
+          { id: 'L5', label: 'L5: Gates & EDA' }
+        ],
+        weeks: [
+          {
+            id: 'co-03', week: 'Week 03', layer: 'L5', layerAlt: 'L4', tag: 'HDL Gates & ALU',
+            highlightMetric: '15 基本閘 + 16-bit ALU',
+            title: 'Ch.01–02：基本邏輯閘與 16-bit ALU 算術晶片',
+            status: '準時繳交', issueNum: '#3',
+            issueTitle: '第三週：請完成第 1, 2 章所有習題',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/3',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/01',
+            files: ['01/Not..DMux8Way.hdl (15個閘)', '02/HalfAdder.hdl', '02/FullAdder.hdl', '02/Add16.hdl', '02/Inc16.hdl', '02/ALU.hdl', 'week_03/ (3張實作圖)'],
+            motivation: '電腦內部只有 0 與 1 的高低電位，如何只用一顆最基礎的 Nand（反及閘），就能組合出所有布林邏輯與 16-bit 加減法運算？',
+            talkingPoints: [
+              '第 1 章從唯一的基礎元件 Nand 出發，用「積木堆疊」的方式依序做出 Not、And、Or、Xor、Mux、DMux，再擴展成 16-bit 版本與 4/8 路多工器（共 15 個邏輯閘）。',
+              '第 2 章利用邏輯閘打造半加器（HalfAdder）、全加器（FullAdder）、16-bit 漣波進位加法器（Add16）與遞增器（Inc16）。',
+              '壓軸完成整台電腦的計算心臟——Hack ALU：只靠 6 個控制位元（zx, nx, zy, ny, f, no），就能執行 18 種算術與位元邏輯運算，並同時輸出 zr（結果為零）與 ng（負數）旗標。'
+            ],
+            architectureSteps: [
+              '基本閘層：Nand → Not / And / Or / Xor → Mux / DMux。',
+              '多位元與多路閘：Not16 / And16 / Or16 / Mux16 / Or8Way / Mux4Way16 / Mux8Way16 / DMux4Way / DMux8Way。',
+              '算術晶片層：HalfAdder → FullAdder → Add16 → Inc16 → ALU。'
+            ],
+            codeLang: 'HDL (02/ALU.hdl 控制邏輯)',
+            codeSnippet: `// Hack ALU 6-bit 控制流:
+// 1. zx, nx 處理 x (歸零 / 按位反向)
+// 2. zy, ny 處理 y (歸零 / 按位反向)
+// 3. f == 1 做 Add16(x, y); f == 0 做 And16(x, y)
+// 4. no == 1 對輸出按位反向，並計算 zr 與 ng 旗標`,
+            tableHeaders: ['控制碼 (zx nx zy ny f no)', 'ALU 輸出 out', '應用場景'],
+            tableRows: [
+              ['1 0 1 0 1 0', '0', '歸零常數'],
+              ['1 1 1 1 1 1', '1', '常數 1'],
+              ['0 0 1 1 0 0', 'x', '直接傳遞 D 暫存器'],
+              ['0 0 0 0 1 0', 'x + y', '整數加法 (D+A / D+M)'],
+              ['0 1 0 0 1 1', 'x - y', '二補數整數減法 (D-A)'],
+              ['0 0 0 0 0 0', 'x & y', '位元 AND 運算']
+            ],
+            connection: '你可以點右上角「ALU & 複雜度計算機」，現場按切換開關示範 Hack ALU 如何算出這些結果！'
+          },
+          {
+            id: 'co-04', week: 'Week 04', layer: 'L4', tag: 'Sequential / RAM16K',
+            highlightMetric: 'DFF → Register → RAM16K',
+            title: 'Ch.03：時序邏輯、暫存器與 RAM16K 階層',
+            status: '補交（附請假證明）', issueNum: '#5',
+            issueTitle: '第四週：請完成第 3 章除了 PC 以外的所有習題',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/5',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/03',
+            files: ['03/a/Bit.hdl', '03/a/Register.hdl', '03/a/RAM8.hdl', '03/a/RAM64.hdl', '03/a/PC.hdl', '03/b/RAM512.hdl', '03/b/RAM4K.hdl', '03/b/RAM16K.hdl'],
+            motivation: '組合邏輯電路沒有時間概念，輸入一變輸出就變；要讓電腦能夠「記住狀態」並循序執行程式，必須引入時脈（Clock）與正反器（DFF）。',
+            talkingPoints: [
+              '利用系統內建的 DFF（D 型正反器）搭配 Mux，做出 1-bit 記憶細胞 Bit.hdl：當 load=1 時寫入新值，load=0 時維持上一拍的記憶。',
+              '將 16 個 Bit 並聯成為 16-bit Register，再透過樹狀位址解碼（DMux8Way + Mux8Way16）一路擴展為 RAM8 → RAM64 → RAM512 → RAM4K → RAM16K（共 16,384 words）。',
+              '雖然本週作業要求「除 PC 外」，我也一併完成了程式計數器 PC.hdl，支援 reset（歸零）、load（跳躍）與 inc（+1）三種優先級控制。'
+            ],
+            architectureSteps: [
+              '時間記憶基礎：DFF + Mux → Bit.hdl（out(t) = in(t-1) if load(t-1)）。',
+              '字組與計數器：16×Bit → Register.hdl；加入 Inc16 與優先級 Mux → PC.hdl。',
+              '樹狀記憶體定址：高位元選區段（DMux8Way/4Way），低位元傳給下層 RAM。'
+            ],
+            codeLang: 'HDL (03/a/Bit.hdl)',
+            codeSnippet: `CHIP Bit {
+    IN in, load;
+    OUT out;
+    PARTS:
+    Mux(a=dffOut, b=in, sel=load, out=muxOut);
+    DFF(in=muxOut, out=dffOut, out=out);
+}`,
+            tableHeaders: ['階層', '晶片名稱', '位址線寬度與容量'],
+            tableRows: [
+              ['1-bit 細胞', 'Bit.hdl', '1 bit'],
+              ['16-bit 暫存器', 'Register.hdl / PC.hdl', '16 bits (1 word)'],
+              ['Part A (小型)', 'RAM8.hdl / RAM64.hdl', '3-bit (8 words) / 6-bit (64 words)'],
+              ['Part B (大型)', 'RAM512 / RAM4K / RAM16K', '9-bit / 12-bit / 14-bit (16,384 words)']
+            ]
+          },
+          {
+            id: 'co-05', week: 'Week 05', layer: 'L3', tag: 'Hack Assembly / IO',
+            highlightMetric: 'Memory-Mapped I/O 實戰',
+            title: 'Ch.04：Hack 組合語言與記憶體映射 I/O',
+            status: '準時繳交', issueNum: '#6',
+            issueTitle: '第五週：請完成第 4 章所有習題 (mult.asm, fill.asm)',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/6',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/04',
+            files: ['04/mult/mult.asm', '04/fill/Fill.asm'],
+            motivation: '在開始設計 CPU 硬體之前，必須先站在「組合語言程式設計師」的角度，實際用 Hack 指令集寫程式，才能體會 A/D 暫存器與記憶體映射 I/O 的運作方式。',
+            talkingPoints: [
+              'Hack 硬體沒有乘法指令，因此 mult.asm 必須透過迴圈把 R0 重複累加 R1 次，將結果存入 R2，並用 @i 計數器與 D;JEQ 條件跳躍控制結束。',
+              'Fill.asm 實作記憶體映射 I/O（Memory-Mapped I/O）：不斷讀取鍵盤暫存器 RAM[24576]（@KBD），只要非零（有按鍵）就把螢幕記憶體 RAM[16384..24575]（8,192 個 word）全部寫入 -1（16 個 1，全黑）；放開按鍵則寫入 0（全白）。'
+            ],
+            architectureSteps: [
+              'mult.asm：初始化 R2=0, i=R1 → (LOOP) 若 i==0 跳 END → R2 += R0, i-- → 跳回 LOOP。',
+              'Fill.asm：檢查 @KBD 值 → 決定 color = -1 或 0 → 迴圈遞增指標填滿 8192 words 螢幕記憶體。'
+            ],
+            codeLang: 'Hack Assembly (04/mult/mult.asm)',
+            codeSnippet: `    @R2
+    M=0         // R2 = 0
+    @R1
+    D=M
+    @i
+    M=D         // i = R1
+(LOOP)
+    @i
+    D=M
+    @END
+    D;JEQ       // if i == 0 goto END`,
+            tableHeaders: ['程式檔案', '功能說明', '涉及硬體位址與測試'],
+            tableRows: [
+              ['mult.asm', '重複加法實作 R2 = R0 × R1', 'R0, R1, R2；通過 Mult.tst'],
+              ['Fill.asm', '鍵盤控制全螢幕黑白填滿', 'KBD: RAM[24576]；SCREEN: RAM[16384..24575]']
+            ]
+          },
+          {
+            id: 'co-06', week: 'Week 06', layer: 'L3', tag: 'CPU Architecture',
+            highlightMetric: 'Hack CPU 完整電路圖',
+            title: 'HackCPU 電路圖繪製與控制訊號解析',
+            status: '準時繳交', issueNum: '#11',
+            issueTitle: '第六週：請畫出 HackCPU 的電路圖（含邏輯式與符號對應表）',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/11',
+            repoPath: 'https://github.com/s111410501/_co/blob/main/05/05_cpu.jpg',
+            files: ['05/05_cpu.jpg'],
+            motivation: '第 5 章的 CPU.hdl 接線非常複雜，直接硬寫 HDL 很容易接錯控制位元。先透過手繪/整理完整電路圖與控制邏輯式，才能精準寫出硬體。',
+            talkingPoints: [
+              '將 Hack CPU 的資料路徑（Data Path）與控制路徑（Control Path）完整繪製在 05_cpu.jpg 中。',
+              '關鍵解碼邏輯：instruction[15] 為 0 代表 A-指令，直接將指令低 15 位元載入 A 暫存器；為 1 代表 C-指令，交給 ALU 與 dest/jump 電路。',
+              '推導 PC 跳躍布林式：結合 C-指令的 j1(負)/j2(零)/j3(正) 與 ALU 的 ng/zr 旗標，算出是否觸發 PC load 進行跳躍。'
+            ],
+            architectureSteps: [
+              'A-Mux 控制：sel = instruction[15]，決定 A 暫存器接收新指令常數還是 ALU 輸出。',
+              'ALU-Y Mux 控制：sel = instruction[12] (a-bit)，決定 ALU 第二輸入來自 A 暫存器或 inM。',
+              '跳躍邏輯：JLT=(j1 & ng)、JEQ=(j2 & zr)、JGT=(j3 & !ng & !zr)，三者 OR 後且為 C-指令即觸發跳躍。'
+            ],
+            tableHeaders: ['控制位元 / 訊號', '來源', '控制對象與邏輯'],
+            tableRows: [
+              ['instruction[15]', 'ROM 指令最高位', '0 = A-指令；1 = C-指令'],
+              ['a (instruction[12])', 'C-指令', 'Mux 選擇 A 暫存器或 inM 送入 ALU'],
+              ['d1, d2, d3', 'C-指令 [5..3]', '分別控制寫入 A 暫存器、D 暫存器與 writeM'],
+              ['j1, j2, j3 + zr, ng', 'C-指令 [2..0] + ALU', '決定 PC 是否跳躍至 A 暫存器位址']
+            ]
+          },
+          {
+            id: 'co-07', week: 'Week 07', layer: 'L3', tag: 'Computer Integration',
+            highlightMetric: '哈佛架構 16-bit 電腦完工',
+            title: 'Ch.05：CPU、Memory 與 Computer 系統整合',
+            status: '準時繳交', issueNum: '#12',
+            issueTitle: '第七週：請完成第五章習題（CPU+Memory+Computer)',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/12',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/05',
+            files: ['05/Memory.hdl', '05/CPU.hdl', '05/Computer.hdl'],
+            motivation: '把前幾週做出來的邏輯閘、ALU、Register、PC 與 RAM16K 全部組裝起來，完成一台真正能從 ROM 讀取機器碼並執行的 16-bit 哈佛架構電腦！',
+            talkingPoints: [
+              'Memory.hdl 用位址最高兩位（address[13..14]）做記憶體定址分流：00/01 導向 RAM16K、10 導向 Screen、11 導向 Keyboard。',
+              'CPU.hdl 實作上週設計的電路圖：包含 ARegister、DRegister、PC、ALU 與跳躍控制邏輯。',
+              'Computer.hdl 把 ROM32K、CPU 與 Memory 串接在一起，並成功通過官方 ComputerAdd、ComputerMax 與 ComputerRect 三大測試（含螢幕畫矩形）。'
+            ],
+            architectureSteps: [
+              '取指（Fetch）：PC 輸出位址給 ROM32K，讀取 16-bit instruction。',
+              '解碼與執行（Decode & Execute）：CPU 根據 instruction 驅動 ALU 並讀寫 D/A/M。',
+              '更新（Update）：Clock 邊緣來臨時，PC 自動 +1 或跳躍至 A，進入下一個指令週期。'
+            ],
+            codeLang: 'HDL (05/Computer.hdl)',
+            codeSnippet: `CHIP Computer {
+    IN reset;
+    PARTS:
+    ROM32K(address=pc, out=instruction);
+    CPU(inM=memOut, instruction=instruction, reset=reset,
+        outM=outM, writeM=writeM, addressM=addressM, pc=pc);
+    Memory(in=outM, load=writeM, address=addressM, out=memOut);
+}`,
+            tableHeaders: ['HDL 模組', '核心職責', '官方驗證測試'],
+            tableRows: [
+              ['Memory.hdl', '整合 RAM16K (0..16383)、Screen (16384..24575)、Keyboard (24576)', 'Memory.tst 通過'],
+              ['CPU.hdl', '解碼 16-bit 指令、驅動 ALU 與 A/D/PC 暫存器', 'CPU.tst / CPU-external.tst 通過'],
+              ['Computer.hdl', '串接 ROM32K + CPU + Memory 成完整哈佛架構電腦', 'ComputerAdd / Max / Rect 通過']
+            ]
+          },
+          {
+            id: 'co-08', week: 'Week 08', layer: 'L5', tag: 'IC Design / EDA',
+            highlightMetric: '33 LUT4 · 33.70 MHz',
+            title: '現代 IC 設計 EDA 工具鏈實戰 (veryl2chip)',
+            status: '準時繳交', issueNum: '#13',
+            issueTitle: '第八週：請使用 IC EDA 軟體後，寫一份報告',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/13',
+            repoPath: 'https://github.com/s111410501/_co/blob/main/week_08/README.md',
+            files: ['week_08/README.md'],
+            motivation: '現代晶片動輒數十億個電晶體，工程師不可能手寫每顆邏輯閘。本週透過實作瀏覽器版 WebAssembly EDA 工具 veryl2chip，親眼見證 RTL 程式碼如何變成實體 FPGA 位元流與 ASIC 光罩檔。',
+            talkingPoints: [
+              '使用開源的 veryl2chip IDE，以現代硬體描述語言 Veryl 撰寫 LED 閃爍電路（Blinky）。',
+              '完整走過 IC 設計全流程：RTL 設計 → Testbench 功能模擬與波形觀察 → 邏輯合成（71 個元件）→ LUT4 技術對應（33 個 SB_LUT4 + 24 個 SB_DFFR）。',
+              '進行實體佈局（模擬退火 Placement 26×32 tile）、繞線與靜態時序分析（STA），測得關鍵路徑 29.68 ns（最高時脈 Fmax 33.70 MHz），並延伸了解 ASIC（SKY130 PDK）從 Row Placement、CTS 到產出 GDSII 的完整流程。'
+            ],
+            architectureSteps: [
+              '前端設計與驗證：Veryl RTL → 功能模擬波形 → 合成前後等價驗證（100% 一致）。',
+              'FPGA 後端：邏輯合成 → iCE40UP5K LUT4 對應 → 模擬退火佈局 → 繞線 → .bin 位元流。',
+              'ASIC 後端：sky130_fd_sc_hd 標準元件 → 列式佈局 → CTS 時鐘樹 → DRC/LVS → GDSII。'
+            ],
+            tableHeaders: ['EDA 流程階段', 'Blinky 電路實測觀察數據'],
+            tableRows: [
+              ['① RTL → Logic', '解析 Veryl 程式碼：1 個模組、5 個連接埠'],
+              ['② Logic Netlist', '24 個 DFF 加上 24-bit 加法器組合邏輯'],
+              ['③ 邏輯合成優化', '常數傳播與化簡後共 71 個元件'],
+              ['④ LUT4 技術對應', '33 個 SB_LUT4 + 24 個 SB_DFFR (iCE40UP5K)'],
+              ['⑤ 時序分析 (STA)', '關鍵路徑 29.68 ns，最高時脈 Fmax 33.70 MHz']
+            ]
+          },
+          {
+            id: 'co-09', week: 'Week 09', layer: 'L3', tag: 'Midterm Checkpoint',
+            highlightMetric: 'Project 1–5 硬體篇盤點',
+            title: '期中進度檢驗表 &amp; 網頁部署準備',
+            status: '期中檢查點', issueNum: '#14',
+            issueTitle: '第9週：請寫一個網站應用架到 cloudflare 上（並整理期中檢驗表）',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/14',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/week_09',
+            files: ['week_09/README.md'],
+            motivation: '完成前半學期的硬體篇（Project 1–5）與 EDA 報告後，進行期中盤點並準備後半學期的軟體工具鏈與網頁部署。',
+            talkingPoints: [
+              '整理第 3 至第 8 週所有作業連結與出席狀態至 week_09/README.md。',
+              '第 4 週因請假補交並附上請假證明，其餘週次皆準時完成。',
+              '為第 11 週將 VM Translator 部署為純前端靜態網頁（GitHub Pages）做準備。'
+            ],
+            architectureSteps: [
+              '期中前（硬體篇）：完成 Ch.1~5 全部 HDL 晶片與 Hack CPU 電路圖。',
+              '期中後（軟體篇）：依序開發 Assembler → VM Translator → Jack Compiler → Jack OS。'
+            ],
+            tableHeaders: ['週次', '內容', '繳交狀態'],
+            tableRows: [
+              ['Week 3', 'Ch.1–2 邏輯閘與 ALU', '有上課且準時繳交'],
+              ['Week 4', 'Ch.3 時序與記憶體 (除 PC 外)', '補交且附上請假證明'],
+              ['Week 5–8', 'Ch.4 組合語言、CPU 圖、Ch.5、EDA 報告', '有上課且準時繳交']
+            ]
+          },
+          {
+            id: 'co-10', week: 'Week 10', layer: 'L3', tag: 'Two-Pass Assembler',
+            highlightMetric: 'Pong 27,483 行 100% 一致',
+            title: 'Ch.06：Hack 組譯器 (Two-Pass Assembler)',
+            status: '準時繳交', issueNum: '#15',
+            issueTitle: '第十週：請寫出 nand2tetris 的組譯器',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/15',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/week_10',
+            files: ['week_10/assembler.py', 'week_10/README.md'],
+            motivation: 'CPU 只看得懂 16-bit 的 0 與 1 機器碼，人類不可能手寫上萬行的二進位程式。組譯器（Assembler）就是把組合語言 .asm 自動翻譯成機器碼 .hack 的第一道軟體橋樑。',
+            talkingPoints: [
+              '用簡潔的 Python 實作 Two-pass 組譯器（assembler.py），不依賴外部套件。',
+              'Pass 1（第一趟掃描）：過濾註解與空白，記錄所有標籤 (LOOP) 對應的 ROM 指令位址，解決「向前跳躍（Forward Reference）」問題。',
+              'Pass 2（第二趟翻譯）：處理預定義符號（R0~R15, SCREEN, KBD）、將新變數從 RAM[16] 起依序配置，並查表編碼 A-指令（0+15bit）與 C-指令（111+a+c1..c6+d1..d3+j1..j3）。',
+              '通過官方全部 7 支測試程式比對，包含高達 27,483 行的 Pong.asm 乒乓球遊戲，每一行 bit 輸出皆與官方完全一致！'
+            ],
+            architectureSteps: [
+              'Pass 1：建立符號表，遇到 (LABEL) 時將其對應到當前 ROM 行號。',
+              'Pass 2：遇到 @symbol 查表或配置 RAM[16+]；遇到 dest=comp;jump 查 COMP/DEST/JUMP 表轉 16-bit。'
+            ],
+            codeLang: 'Python (week_10/assembler.py)',
+            codeSnippet: `COMP_TABLE = { "0": "0101010", "D+A": "0000010", "D-M": "1010011", ... }
+# C-指令 16-bit 格式: 111 + comp(7) + dest(3) + jump(3)
+binary_line = "111" + COMP_TABLE[comp] + DEST_TABLE[dest] + JUMP_TABLE[jump]`,
+            tableHeaders: ['官方測試程式', '行數', '與官方輸出比對結果'],
+            tableRows: [
+              ['Add.asm', '6 行', '完全相同'],
+              ['Max.asm / MaxL.asm', '16 行', '完全相同'],
+              ['Rect.asm / RectL.asm', '25 行', '完全相同'],
+              ['Pong.asm / PongL.asm', '27,483 行', '完全相同']
+            ]
+          },
+          {
+            id: 'co-11', week: 'Week 11', layer: 'L2', tag: 'Web VM Translator',
+            highlightMetric: '單檔網頁版上線部署',
+            title: 'Ch.07–08：單檔網頁版 VM Translator',
+            status: '準時繳交', issueNum: '#16',
+            issueTitle: '第十一週：請寫出 nand2tetris 的虛擬機',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/16',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/week_11',
+            files: ['week_11/index.html', 'week_11/README.md'],
+            motivation: '為了讓高階語言（Jack）不必直接綁死在特定 CPU 指令集上，Nand2Tetris 採用「兩階段編譯」，中間靠虛擬機（VM）的堆疊機模型作為跨平台翻譯官。',
+            talkingPoints: [
+              '將 Project 7 & 8 的 VM Translator 實作為「零相依單檔網頁版應用程式（index.html）」，並直接部署到 GitHub Pages（s111410501.github.io/_co/week_11/）讓大家免安裝就能打開使用！',
+              '完整支援四大類 VM 指令：9 種算術邏輯（add/sub/neg/eq/gt/lt/and/or/not）、8 大記憶體區段 push/pop、流程控制（label/goto/if-goto）與函式呼叫（function/call/return）。',
+              '函式呼叫與 Bootstrap：開機時自動產生 SP=256 並呼叫 Sys.init；呼叫函式時完整保存返回位址與 LCL/ARG/THIS/THAT 五層 Call Stack Frame，並利用 R13/R14 暫存器安全復原 Caller 狀態。'
+            ],
+            architectureSteps: [
+              '堆疊機運算：透過 SP (RAM[0]) 指向堆疊頂端，比較運算使用遞增唯一標籤避免重複。',
+              '8 大記憶體區段：constant、local (LCL)、argument (ARG)、this (THIS)、that (THAT)、temp (R5~R10)、pointer (0/1)、static (檔名.index)。',
+              'Call Stack Frame：push retAddr → push LCL/ARG/THIS/THAT → 重設 ARG 與 LCL → goto 函式。'
+            ],
+            tableHeaders: ['VM 指令類別', '支援指令與區段', 'Hack 組合語言實作機制'],
+            tableRows: [
+              ['算術與邏輯', 'add, sub, neg, eq, gt, lt, and, or, not', '操作 SP 堆疊頂端，條件跳躍產生 -1 (真) 或 0 (假)'],
+              ['8 大記憶體區段', 'constant, local, argument, this, that, temp, pointer, static', '基底指標 + 偏移；pop 時用 R13 暫存目標位址'],
+              ['流程控制', 'label, goto, if-goto', '函式內標籤加上 functionName$label 前綴隔離'],
+              ['函式呼叫', 'function, call, return + Sys.init', '完整維護 Call Stack Frame 並以 R13/R14 還原']
+            ]
+          },
+          {
+            id: 'co-12', week: 'Week 12', layer: 'L1', tag: 'Jack Compiler',
+            highlightMetric: 'Project 11 官方 11/11 通過',
+            title: 'Ch.10–11：Jack 高階語言編譯器 (Jack Compiler)',
+            status: '準時繳交', issueNum: '#18',
+            issueTitle: '第十二週：請寫出 nand2tetris 的 jack 語言編譯器',
+            issueUrl: 'https://github.com/ccc115a/_co/issues/18',
+            repoPath: 'https://github.com/s111410501/_co/tree/main/week_12',
+            files: ['week_12/jack_compiler.py', 'week_12/test_project11.py', 'week_12/README.md'],
+            motivation: '有了虛擬機後，我們需要一個編譯器把人類習慣的高階物件導向語言（Jack，包含類別、物件、陣列、while/if、運算優先序）直接翻譯成 VM 指令。',
+            talkingPoints: [
+              '以 Python 實作完整的 Jack Compiler（jack_compiler.py），架構包含四大模組：Tokenizer（詞法分析）、遞迴下降 Compiler（語法解析）、SymbolTable（符號表）與 VMWriter（中間碼輸出）。',
+              'SymbolTable 精準管理兩層作用域：類別層級（static → static 段、field → this 段）與副程式層級（argument → argument 段、var → local 段），並在編譯 method 時自動為 argument 0 保留給 this 物件指標。',
+              '遇到乘除法 a*b、a/b 自動呼叫 OS 的 Math.multiply / Math.divide；遇到字串常數自動轉為 String.new + String.appendChar 序列。',
+              '撰寫自動化測試 test_project11.py 驗證官方 6 大專案共 11 個 .jack 檔（含 4 檔組成的 Pong 遊戲），生成的 .vm 指令與官方 JackCompiler 100% 完全相同！'
+            ],
+            architectureSteps: [
+              'Tokenizer：去除 // 與 /* */ 註解，切分關鍵字、符號、整數、字串與識別字。',
+              'SymbolTable：追蹤變數名稱、型別、種類（static/field/arg/var）與區段索引。',
+              'Recursive-Descent Parser + VMWriter：邊解析語法樹邊直接輸出對應 .vm 指令。'
+            ],
+            codeLang: 'Python (week_12/jack_compiler.py)',
+            codeSnippet: `class SymbolTable:
+    def start_subroutine(self):
+        self.subroutine_scope.clear()
+        self.counts["argument"] = 0
+        self.counts["var"] = 0`,
+            tableHeaders: ['官方測試專案', '檔案數量', '與官方 JackCompiler 比對'],
+            tableRows: [
+              ['Average / ComplexArrays / ConvertToBin / Seven', '各 1 檔 (共 4 檔)', '完全相同'],
+              ['Square (Main, Square, SquareGame)', '3 檔', '完全相同'],
+              ['Pong (Main, PongGame, Ball, Bat)', '4 檔', '完全相同'],
+              ['合計', '11 個 .jack 檔', '100% 全部通過']
+            ]
+          },
+          {
+            id: 'co-13', week: 'Week 13', layer: 'L1', tag: 'Jack OS (8 Modules)',
+            highlightMetric: 'Best-Fit Heap + Bresenham',
+            title: 'Ch.12：Jack 作業系統 (Jack OS) 八大模組深度剖析',
+            status: '準時繳交', issueNum: '#20',
+            issueTitle: '第十三週：請閱讀 nand2tetris 的作業系統，然後寫出一個 README',
+            issueUrl: 'https://github.com/ccc115a/_co/blob/main/week_13/README.md',
+            repoPath: 'https://github.com/s111410501/_co/blob/main/week_13/README.md',
+            files: ['week_13/README.md', '12/Math.jack .. Sys.jack (8個OS模組)'],
+            motivation: '高階語言寫的 `Memory.alloc`、`Output.printString`、`Screen.drawCircle` 或乘法 `a * b` 在沒有底層 OS 支援下根本跑不動。Jack OS 同時扮演「標準函式庫」與「硬體抽象層」。',
+            talkingPoints: [
+              '深入研讀並整理 Jack OS 8 大核心模組的設計原理、RAM 記憶體分區（0–15 暫存器、16–255 靜態、256–2047 Stack、2048–16383 Heap、16384–24575 Screen、24576 Keyboard）。',
+              '解析精巧的底層演算法：Memory 用 `let memory = 0;` 突破型別限制實現 peek/poke，並以 Free List + Best-Fit 演算法管理 Heap；Math 預建 2 的冪次遮罩表，用 Shift-and-Add 做到固定 16 拍 O(1) 乘法與遞迴倍增除法。',
+              'Screen 採用無浮點數的整數版 Bresenham 概念畫線與水平掃描線畫圓；Output 在點陣畫面上建構 23×64 文字終端機與 11×8 點陣字型；Sys.init 負責依序初始化各模組並最後呼叫 Main.main()。'
+            ],
+            architectureSteps: [
+              '開機啟動鏈 (Bootstrapping)：硬體 reset → Sys.init → Memory.init → Math.init → Screen.init → Output.init → Keyboard.init → Main.main。',
+              '兩階段測試策略：先用標準 OS 測試單一自製模組，解決模組互相依賴的「先有雞還是先有蛋」難題。'
+            ],
+            tableHeaders: ['OS 模組', '核心職責與底層演算法'],
+            tableRows: [
+              ['Memory', 'peek/poke 直接讀寫 RAM；雙字元標頭 Free List + Best-Fit 管理 Heap (2048–16383)'],
+              ['Math', 'powers_of_two 遮罩表、Shift-and-Add 乘法、遞迴倍增除法（含溢位防呆）與二分開根號'],
+              ['Screen / Output', '操作 512×256 螢幕記憶體 (16384–24575)；23×64 文字終端機與 11×8 點陣字型'],
+              ['Keyboard / String / Array / Sys', '輪詢 RAM[24576] 鍵盤、可變字串與 ASCII 轉換、動態陣列配置與 Sys.halt()']
+            ]
+          },
+          {
+            id: 'co-14', week: 'Week 14', layer: 'L1', tag: 'Full-Stack Synthesis',
+            highlightMetric: 'Compiler → Gates 五層貫通',
+            title: '課程總結：從 Compiler 到 Logic Gate 完整貫通',
+            status: '期末總結', issueNum: '#21',
+            issueTitle: '第十四週：請為本課程做總結 (我從這門課學到什麼？整條流程，從 compiler => gate)',
+            issueUrl: 'https://github.com/ccc115a/_co/blob/main/week_14/README.md',
+            repoPath: 'https://github.com/s111410501/_co/blob/main/week_14/README.md',
+            files: ['week_14/README.md'],
+            motivation: '把整學期 14 週所學的所有軟硬體知識串成一條沒有黑盒子的完整知識鏈，回答終極問題：「一行高階程式到底是如何驅動電晶體與邏輯閘的？」',
+            talkingPoints: [
+              '一句話總結：這門課讓我從一顆最基礎的 Nand 邏輯閘出發，親手打造出一台能真正執行 Pong 乒乓球遊戲的完整 16-bit 電腦。',
+              '歸納出「五層架構」：OS+Compiler (.jack→.vm) → Virtual Machine (.vm→.asm) → Machine (.asm→.hack 與 CPU/Memory) → Register+Memory+ALU → Gates & EDA (Nand 與 GDSII)。',
+              '端對端實例追蹤：以一行 `let x = 2 + 3;` 示範它如何被 Jack Compiler 編成 `push constant 2 / push constant 3 / add / pop local 0`，再經 VM Translator 展開成 Hack 組合語言、Assembler 轉為 16-bit 二進位碼，最後進入 CPU 觸發 ALU 的 Add16 邏輯閘完成計算！'
+            ],
+            architectureSteps: [
+              'Layer 1 (OS + Compiler)：jack_compiler.py + Jack OS 8 大模組。',
+              'Layer 2 (Virtual Machine)：week_11 單檔網頁版 VM Translator。',
+              'Layer 3 (Machine)：assembler.py + CPU.hdl + Memory.hdl + Computer.hdl。',
+              'Layer 4 (Reg + Mem + ALU)：ALU.hdl + Register.hdl + PC.hdl + RAM16K.hdl。',
+              'Layer 5 (Gates & EDA)：01/ 15 個基本邏輯閘 + veryl2chip Blinky (33 SB_LUT4, 33.70 MHz)。'
+            ],
+            tableHeaders: ['層級', '名稱', '輸入 → 輸出', '我的代表實作'],
+            tableRows: [
+              ['1', 'OS + Compiler', '.jack → .vm', 'jack_compiler.py + Jack OS 8 模組'],
+              ['2', 'Virtual Machine', '.vm → .asm', 'week_11 網頁版 VM Translator'],
+              ['3', 'Machine (CPU/ASM)', '.asm → .hack → 執行', 'assembler.py + CPU.hdl + Computer.hdl'],
+              ['4', 'Register + Mem + ALU', '電位訊號 → 運算記憶', 'ALU.hdl + Register.hdl + RAM16K.hdl'],
+              ['5', 'Gates & EDA', 'Nand → 邏輯閘 / GDSII', '01/ 邏輯閘 + veryl2chip Blinky']
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // STATE & BOOT CURTAIN
+    // =========================================================================
+    let state = {
+      view: 'launcher',   // 'launcher' | 'workstation'
+      course: 'alg',      // 'alg' | 'co'
+      mode: 'grid',       // 'grid' (Gaze portfolio grid) | 'present' (split presentation)
+      filter: 'all',
+      search: '',
+      selectedWeekId: 'alg-01',
+      modalWeekId: null,
+      aluBits: { zx: 0, nx: 0, zy: 0, ny: 0, f: 1, no: 0 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // Boot curtain animation
+    (function runBoot() {
+      let p = 0;
+      const timer = setInterval(() => {
+        p += 8;
+        if (p >= 100) {
+          p = 100;
+          clearInterval(timer);
+          $('boot-percent').textContent = '100%';
+          $('boot-bar').style.width = '100%';
+          setTimeout(() => $('boot-curtain').classList.add('done'), 180);
+        } else {
+          $('boot-percent').textContent = String(p).padStart(3, '0') + '%';
+          $('boot-bar').style.width = p + '%';
+        }
+      }, 22);
+    })();
+
+    function updateClock() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      if ($('live-clock')) $('live-clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製程式碼到剪貼簿')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已複製程式碼到剪貼簿'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function getFilteredWeeks() {
+      const c = COURSES[state.course];
+      const q = state.search.trim().toLowerCase();
+      return c.weeks.filter((w) => {
+        const matchFilter = state.filter === 'all' ||
+          (state.course === 'alg' ? w.category === state.filter : (w.layer === state.filter || w.layerAlt === state.filter));
+        if (!matchFilter) return false;
+        if (!q) return true;
+        const hay = `${w.week} ${w.title} ${w.tag} ${w.motivation} ${w.files.join(' ')} ${w.talkingPoints.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function enterCourse(courseId) {
+      state.view = 'workstation';
+      state.course = courseId;
+      state.filter = 'all';
+      state.search = '';
+      state.modalWeekId = null;
+      $('input-search').value = '';
+      state.selectedWeekId = COURSES[courseId].weeks[0].id;
+      $('menu-overlay').classList.add('hidden');
+      $('case-modal').classList.add('hidden');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      state.view = 'launcher';
+      state.modalWeekId = null;
+      $('case-modal').classList.add('hidden');
+      $('menu-overlay').classList.add('hidden');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // DETAIL RENDERER (Shared between Modal & Split Presentation Stage)
+    // =========================================================================
+    function buildWeekDetailHTML(w, isAlg, idx, total, isModal) {
+      const accentText = isAlg ? 'text-sky-400' : 'text-emerald-400';
+      const accentBadge = isAlg ? 'bg-sky-500/15 text-sky-300 border-sky-400/30' : 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
+      const copyId = isModal ? 'modal-copy-code' : 'stage-copy-code';
+
+      return `
+        <div class="${isModal ? '' : 'p-5 sm:p-8'} space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 font-mono-tech text-xs">
+              <span class="px-3 py-1 rounded-full border ${accentBadge} font-bold">${w.week}</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">${w.tag}</span>
+              <span class="text-slate-400">${w.status}</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono-tech">
+              <a href="${w.repoPath}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white flex items-center gap-1.5">
+                <i data-lucide="folder-code" class="w-3.5 h-3.5"></i> 原始碼
+              </a>
+              <a href="${w.issueUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 題目 ${w.issueNum}
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">${w.title}</h2>
+            <div class="text-xs font-mono-tech text-slate-300 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 mb-3">
+              <span class="text-amber-400">老師出題 (${w.issueNum})：</span>${w.issueTitle}
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-sm text-slate-300 leading-relaxed">
+              <span class="font-mono-tech text-[11px] tracking-wider uppercase ${accentText} block mb-1">PROBLEM_MOTIVATION // 問題背景與學習動機</span>
+              ${w.motivation}
+            </div>
+          </div>
+
+          <div class="lcd-panel rounded-2xl p-5">
+            <div class="flex items-center gap-2 font-mono-tech text-xs ${accentText} mb-3">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span>PRESENTATION_SCRIPT // 上台完整介紹講解重點</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-200 leading-relaxed">
+              ${w.talkingPoints.map((pt, i) => `
+                <li class="flex items-start gap-2.5">
+                  <span class="font-mono-tech text-xs ${accentText} mt-0.5 shrink-0">[0${i + 1}]</span>
+                  <span>${pt}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          ${w.architectureSteps ? `
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-mono-tech tracking-wider uppercase text-slate-400 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 ${accentText}"></i>
+                <span>核心原理與實作架構拆解</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${w.architectureSteps.map((step, i) => `
+                  <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <span class="font-mono-tech text-[11px] ${accentText} mr-1.5">STEP_0${i + 1}</span>
+                    ${step}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${w.codeSnippet ? `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-mono-tech tracking-wider uppercase text-slate-400 flex items-center gap-2">
+                  <i data-lucide="terminal" class="w-4 h-4 ${accentText}"></i>
+                  <span>關鍵程式碼：${w.codeLang}</span>
+                </h3>
+                <button id="${copyId}" type="button" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-mono-tech text-slate-200 flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i> 複製
+                </button>
+              </div>
+              <pre class="p-4 rounded-2xl bg-[#05070b] border border-white/10 overflow-x-auto font-mono-tech text-xs text-emerald-300 leading-relaxed"><code>${escapeHtml(w.codeSnippet)}</code></pre>
+            </div>
+          ` : ''}
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-mono-tech tracking-wider uppercase text-slate-400 flex items-center gap-2">
+              <i data-lucide="folder-open" class="w-4 h-4 ${accentText}"></i>
+              <span>倉庫實作檔案清單</span>
+            </h3>
+            <div class="flex flex-wrap gap-1.5">
+              ${w.files.map((f) => `<span class="px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-mono-tech text-xs text-slate-200">${f}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-mono-tech tracking-wider uppercase text-slate-400 flex items-center gap-2">
+              <i data-lucide="table-2" class="w-4 h-4 ${accentText}"></i>
+              <span>實測數據與規格對照表</span>
+            </h3>
+            <div class="overflow-x-auto rounded-2xl border border-white/10">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-black/40 text-slate-300 font-mono-tech text-xs">
+                  <tr>
+                    ${w.tableHeaders.map((h) => `<th class="px-4 py-3 border-b border-white/10 whitespace-nowrap">${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5 bg-white/[0.01]">
+                  ${w.tableRows.map((row) => `
+                    <tr class="hover:bg-white/[0.03]">
+                      ${row.map((cell, ci) => `<td class="px-4 py-3 ${ci === 0 ? 'font-mono-tech font-semibold text-white' : 'text-slate-300'}">${cell}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${w.connection ? `
+            <div class="px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs sm:text-sm text-amber-200 flex items-start gap-2.5">
+              <i data-lucide="link" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+              <span><strong>課程前後貫通：</strong>${w.connection}</span>
+            </div>
+          ` : ''}
+
+          ${!isModal ? `
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+              <button id="stage-prev" type="button" class="key-cap px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono-tech text-white flex items-center gap-1.5 disabled:opacity-35" ${idx <= 0 ? 'disabled' : ''}>
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 上一週
+              </button>
+              <span class="font-mono-tech text-xs text-slate-500 hidden sm:inline">${idx + 1} / ${total} · 支援鍵盤 ← / →</span>
+              <button id="stage-next" type="button" class="key-cap px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono-tech text-white flex items-center gap-1.5 disabled:opacity-35" ${idx >= total - 1 ? 'disabled' : ''}>
+                下一週 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERING WORKSTATION & MODAL
+    // =========================================================================
+    function renderAll() {
+      const isLauncher = state.view === 'launcher';
+      $('view-launcher').classList.toggle('hidden', !isLauncher);
+      $('view-workstation').classList.toggle('hidden', isLauncher);
+      $('header-course-switch').classList.toggle('hidden', isLauncher);
+      $('header-course-switch').classList.toggle('flex', !isLauncher);
+
+      if (!isLauncher) renderWorkstation();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderWorkstation() {
+      const c = COURSES[state.course];
+      const isAlg = state.course === 'alg';
+      const accentText = isAlg ? 'text-sky-400' : 'text-emerald-400';
+
+      $('nav-alg').className = `px-3 py-1.5 rounded-full text-xs font-mono-tech border transition-all ${isAlg ? 'bg-sky-400/20 border-sky-400 text-sky-300 font-bold' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`;
+      $('nav-co').className = `px-3 py-1.5 rounded-full text-xs font-mono-tech border transition-all ${!isAlg ? 'bg-emerald-400/20 border-emerald-400 text-emerald-300 font-bold' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`;
+
+      $('ws-badge').className = `font-mono-tech text-xs tracking-editorial uppercase mb-2 ${accentText}`;
+      $('ws-badge').textContent = c.badgeText;
+      $('ws-title').textContent = c.name;
+      $('ws-overview').textContent = c.overviewSummary;
+      $('ws-repo-link').href = c.repoUrl;
+      $('ws-issues-link').href = c.issuesUrl;
+
+      const filterItems = isAlg ? c.filters : c.layers;
+      $('ws-filters').innerHTML = filterItems.map((f) => {
+        const active = state.filter === f.id;
+        const cls = active
+          ? (isAlg ? 'bg-sky-400 text-slate-950 font-bold border-sky-300' : 'bg-emerald-400 text-slate-950 font-bold border-emerald-300')
+          : 'bg-white/5 text-slate-300 border-white/10 hover:border-white/30';
+        return `<button type="button" data-filter="${f.id}" class="filter-chip px-3.5 py-1.5 rounded-full border text-xs font-mono-tech transition-colors ${cls}">${f.label}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.filter-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          renderWorkstation();
+        });
+      });
+
+      $('btn-mode-toggle').innerHTML = state.mode === 'grid'
+        ? `<i data-lucide="presentation" class="w-3.5 h-3.5"></i><span>切換簡報精講模式</span>`
+        : `<i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>切換作品集格狀檢視</span>`;
+
+      const weeks = getFilteredWeeks();
+      const isGrid = state.mode === 'grid';
+      $('ws-grid-section').classList.toggle('hidden', !isGrid);
+      $('ws-present-section').classList.toggle('hidden', isGrid);
+
+      if (isGrid) {
+        $('grid-count').textContent = `${weeks.length} PROJECTS`;
+        if (!weeks.length) {
+          $('ws-grid').innerHTML = `<div class="col-span-full p-12 text-center rounded-3xl border border-white/10 bg-[#0e131b] text-slate-400 font-mono-tech text-sm">找不到符合搜尋或分類的週次</div>`;
+        } else {
+          $('ws-grid').innerHTML = weeks.map((w, i) => `
+            <article data-cardweek="${w.id}" role="button" tabindex="0" class="work-card cursor-pointer rounded-3xl border border-white/10 ${isAlg ? 'hover:border-sky-400/60' : 'hover:border-emerald-400/60'} bg-[#0e131b] p-6 flex flex-col justify-between relative overflow-hidden shadow-xl">
+              <div class="absolute -right-3 -top-4 font-display text-7xl font-black text-white/[0.03] pointer-events-none">${String(i + 1).padStart(2, '0')}</div>
+              <div>
+                <div class="flex items-center justify-between gap-2 font-mono-tech text-xs mb-4">
+                  <span class="font-bold ${accentText}">${w.week}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-300">${w.issueNum} · ${w.status}</span>
+                </div>
+                <div class="font-mono-tech text-[11px] text-amber-300/90 mb-1.5">${w.highlightMetric}</div>
+                <h3 class="font-display text-lg font-bold text-white mb-2.5 leading-snug">${w.title}</h3>
+                <p class="text-xs text-slate-400 leading-relaxed line-clamp-3 mb-5">${w.motivation}</p>
+              </div>
+              <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] text-slate-400 truncate max-w-[65%]">${w.tag}</span>
+                <span class="view-pill px-3 py-1 rounded-full ${isAlg ? 'bg-sky-400/15 text-sky-300' : 'bg-emerald-400/15 text-emerald-300'} font-mono-tech text-xs font-semibold flex items-center gap-1">
+                  view <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </article>
+          `).join('');
+          document.querySelectorAll('[data-cardweek]').forEach((card) => {
+            card.addEventListener('click', () => openCaseModal(card.dataset.cardweek));
+          });
+        }
+      } else {
+        $('sidebar-count').textContent = `${weeks.length} 週`;
+        if (!weeks.length) {
+          $('week-list').innerHTML = `<div class="p-6 text-center text-xs text-slate-500 font-mono-tech">無符合項目</div>`;
+          $('week-detail').innerHTML = `<div class="p-10 text-center text-sm text-slate-400">請調整搜尋關鍵字或分類篩選。</div>`;
+        } else {
+          if (!weeks.some((w) => w.id === state.selectedWeekId)) state.selectedWeekId = weeks[0].id;
+          const activeIdx = weeks.findIndex((w) => w.id === state.selectedWeekId);
+          $('week-list').innerHTML = weeks.map((w) => {
+            const sel = w.id === state.selectedWeekId;
+            return `
+              <button type="button" data-week="${w.id}" class="week-item w-full text-left px-4 py-3 hover:bg-white/5 transition-colors ${sel ? (isAlg ? 'bg-sky-400/15 border-l-4 border-l-sky-400' : 'bg-emerald-400/15 border-l-4 border-l-emerald-400') : ''}">
+                <div class="flex items-center justify-between font-mono-tech text-xs mb-1">
+                  <span class="font-bold ${accentText}">${w.week}</span>
+                  <span class="text-[10px] text-slate-400">${w.issueNum}</span>
+                </div>
+                <div class="text-sm font-medium text-white line-clamp-1">${w.title}</div>
+              </button>
+            `;
+          }).join('');
+          document.querySelectorAll('.week-item').forEach((b) => {
+            b.addEventListener('click', () => {
+              state.selectedWeekId = b.dataset.week;
+              renderWorkstation();
+            });
+          });
+
+          const w = weeks[activeIdx];
+          $('week-detail').innerHTML = buildWeekDetailHTML(w, isAlg, activeIdx, weeks.length, false);
+          if ($('stage-copy-code') && w.codeSnippet) {
+            $('stage-copy-code').addEventListener('click', () => copyText(w.codeSnippet));
+          }
+          $('stage-prev').addEventListener('click', () => stepPresent(-1));
+          $('stage-next').addEventListener('click', () => stepPresent(1));
+        }
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stepPresent(delta) {
+      const weeks = getFilteredWeeks();
+      if (!weeks.length) return;
+      const idx = weeks.findIndex((w) => w.id === state.selectedWeekId);
+      const next = Math.max(0, Math.min(weeks.length - 1, (idx === -1 ? 0 : idx) + delta));
+      state.selectedWeekId = weeks[next].id;
+      renderWorkstation();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCaseModal(weekId) {
+      state.modalWeekId = weekId;
+      const weeks = getFilteredWeeks();
+      const idx = weeks.findIndex((w) => w.id === weekId);
+      if (idx === -1) return;
+      const w = weeks[idx];
+      const isAlg = state.course === 'alg';
+      $('modal-header-meta').innerHTML = `
+        <span class="${isAlg ? 'text-sky-400' : 'text-emerald-400'} font-bold">${COURSES[state.course].code}</span>
+        <span class="text-slate-500">/</span>
+        <span class="text-white">${w.week}</span>
+        <span class="text-slate-500">(${idx + 1}/${weeks.length})</span>
+      `;
+      $('modal-prev').disabled = idx <= 0;
+      $('modal-next').disabled = idx >= weeks.length - 1;
+      $('modal-body').innerHTML = buildWeekDetailHTML(w, isAlg, idx, weeks.length, true);
+      if ($('modal-copy-code') && w.codeSnippet) {
+        $('modal-copy-code').addEventListener('click', () => copyText(w.codeSnippet));
+      }
+      $('case-modal').classList.remove('hidden');
+      $('modal-body').scrollTop = 0;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stepModal(delta) {
+      const weeks = getFilteredWeeks();
+      const idx = weeks.findIndex((w) => w.id === state.modalWeekId);
+      if (idx === -1) return;
+      const next = idx + delta;
+      if (next >= 0 && next < weeks.length) openCaseModal(weeks[next].id);
+    }
+
+    // =========================================================================
+    // INTERACTIVE CALCULATOR MODAL (Hack ALU + Complexity 2^n)
+    // =========================================================================
+    const ALU_PRESETS = [
+      { label: '0', bits: { zx:1, nx:0, zy:1, ny:0, f:1, no:0 }, expr: '0' },
+      { label: '1', bits: { zx:1, nx:1, zy:1, ny:1, f:1, no:1 }, expr: '1' },
+      { label: '-1', bits: { zx:1, nx:1, zy:1, ny:0, f:1, no:0 }, expr: '-1' },
+      { label: 'x', bits: { zx:0, nx:0, zy:1, ny:1, f:0, no:0 }, expr: 'x' },
+      { label: 'y', bits: { zx:1, nx:1, zy:0, ny:0, f:0, no:0 }, expr: 'y' },
+      { label: 'x+y', bits: { zx:0, nx:0, zy:0, ny:0, f:1, no:0 }, expr: 'x + y' },
+      { label: 'x-y', bits: { zx:0, nx:1, zy:0, ny:0, f:1, no:1 }, expr: 'x - y' },
+      { label: 'x&y', bits: { zx:0, nx:0, zy:0, ny:0, f:0, no:0 }, expr: 'x AND y' },
+      { label: 'x|y', bits: { zx:0, nx:1, zy:0, ny:1, f:0, no:1 }, expr: 'x OR y' }
+    ];
+
+    function toInt16(n) { const u = n & 0xFFFF; return u >= 0x8000 ? u - 0x10000 : u; }
+    function formatBin16(n) { return (n & 0xFFFF).toString(2).padStart(16, '0').match(/.{1,4}/g).join(' '); }
+
+    function computeALU() {
+      let x = parseInt($('alu-x').value || '0', 10) & 0xFFFF;
+      let y = parseInt($('alu-y').value || '0', 10) & 0xFFFF;
+      const b = state.aluBits;
+      if (b.zx) x = 0;
+      if (b.nx) x = (~x) & 0xFFFF;
+      if (b.zy) y = 0;
+      if (b.ny) y = (~y) & 0xFFFF;
+      let out = b.f ? ((x + y) & 0xFFFF) : (x & y);
+      if (b.no) out = (~out) & 0xFFFF;
+
+      const signed = toInt16(out);
+      $('alu-out-dec').textContent = signed;
+      $('alu-out-bin').textContent = formatBin16(out);
+      $('alu-flags').textContent = `zr=${out === 0 ? 1 : 0}, ng=${signed < 0 ? 1 : 0}`;
+      const match = ALU_PRESETS.find((p) => Object.keys(b).every((k) => p.bits[k] === b[k]));
+      $('alu-mnemonic').textContent = match
+        ? `運算式: ${match.expr}  (c1..c6 = ${b.zx}${b.nx}${b.zy}${b.ny}${b.f}${b.no})`
+        : `自訂控制碼: c1..c6 = ${b.zx}${b.nx}${b.zy}${b.ny}${b.f}${b.no}`;
+
+      $('alu-bits').innerHTML = Object.keys(b).map((k) => {
+        const on = b[k] === 1;
+        return `
+          <button type="button" data-alubit="${k}" class="key-cap py-2 rounded-xl border font-mono-tech text-xs flex flex-col items-center ${on ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-black/40 border-white/10 text-slate-400'}">
+            <span class="text-[10px] opacity-80">${k}</span>
+            <span class="text-sm font-bold">${b[k]}</span>
+          </button>
+        `;
+      }).join('');
+      document.querySelectorAll('[data-alubit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.aluBits[btn.dataset.alubit] = state.aluBits[btn.dataset.alubit] ? 0 : 1;
+          computeALU();
+        });
+      });
+    }
+
+    function renderALUPresets() {
+      $('alu-presets').innerHTML = ALU_PRESETS.map((p, idx) => `
+        <button type="button" data-preset="${idx}" class="key-cap px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 font-mono-tech text-xs text-slate-200">${p.label}</button>
+      `).join('');
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => { state.aluBits = { ...ALU_PRESETS[btn.dataset.preset].bits }; computeALU(); });
+      });
+    }
+
+    function updateComplexityCalc() {
+      const n = parseInt($('comp-n-slider').value, 10);
+      $('comp-n-val').textContent = n;
+      const pow2 = Math.pow(2, n);
+      $('comp-2n-val').textContent = n <= 50 ? `2ⁿ = ${pow2.toLocaleString()}` : `2ⁿ ≈ ${pow2.toExponential(2)}`;
+      const rows = [
+        { name: 'O(log n) 快速冪 (方法1)', ops: Math.max(1, Math.ceil(Math.log2(n))), note: '瞬間完成' },
+        { name: 'O(n) 線性 / 查表法 (方法2b, 3)', ops: n, note: '瞬間完成' },
+        { name: 'O(n²) 動態規劃 LCS (m=n)', ops: n * n, note: n <= 100 ? '毫秒級' : '快速' },
+        { name: 'O(2ⁿ) 未剪枝雙分支遞迴 (方法2a)', ops: pow2, note: n > 30 ? '時間爆炸 (卡死)' : '尚可執行' }
+      ];
+      $('comp-table').innerHTML = rows.map((r) => `
+        <div class="p-3 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between gap-2">
+          <div><div class="text-slate-200 font-medium">${r.name}</div><div class="text-[11px] text-slate-400">${r.note}</div></div>
+          <div class="text-right text-sky-300 font-bold">${r.ops < 1e9 ? r.ops.toLocaleString() : r.ops.toExponential(2)} 步</div>
+        </div>
+      `).join('');
+    }
+
+    function switchCalcTab(tab) {
+      const isAlu = tab === 'alu';
+      $('calc-panel-alu').classList.toggle('hidden', !isAlu);
+      $('calc-panel-comp').classList.toggle('hidden', isAlu);
+      $('calc-tab-alu').className = `px-3.5 py-2 text-xs font-mono-tech rounded-t-xl border-b-2 transition-colors ${isAlu ? 'border-emerald-400 text-emerald-300 bg-white/5' : 'border-transparent text-slate-400 hover:text-white'}`;
+      $('calc-tab-comp').className = `px-3.5 py-2 text-xs font-mono-tech rounded-t-xl border-b-2 transition-colors ${!isAlu ? 'border-sky-400 text-sky-300 bg-white/5' : 'border-transparent text-slate-400 hover:text-white'}`;
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    $('hero-btn-alg').addEventListener('click', () => enterCourse('alg'));
+    $('hero-btn-co').addEventListener('click', () => enterCourse('co'));
+    $('card-enter-alg').addEventListener('click', () => enterCourse('alg'));
+    $('card-enter-co').addEventListener('click', () => enterCourse('co'));
+    $('btn-home').addEventListener('click', goHome);
+    $('nav-alg').addEventListener('click', () => enterCourse('alg'));
+    $('nav-co').addEventListener('click', () => enterCourse('co'));
+
+    $('btn-menu-toggle').addEventListener('click', () => $('menu-overlay').classList.remove('hidden'));
+    $('btn-menu-close').addEventListener('click', () => $('menu-overlay').classList.add('hidden'));
+    document.querySelectorAll('.menu-course-btn').forEach((b) => {
+      b.addEventListener('click', () => enterCourse(b.dataset.menucourse));
+    });
+
+    $('btn-mode-toggle').addEventListener('click', () => {
+      state.mode = state.mode === 'grid' ? 'present' : 'grid';
+      renderWorkstation();
+    });
+    $('input-search').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderWorkstation();
+    });
+
+    $('modal-close').addEventListener('click', () => { state.modalWeekId = null; $('case-modal').classList.add('hidden'); });
+    $('case-modal').addEventListener('click', (e) => {
+      if (e.target === $('case-modal')) { state.modalWeekId = null; $('case-modal').classList.add('hidden'); }
+    });
+    $('modal-prev').addEventListener('click', () => stepModal(-1));
+    $('modal-next').addEventListener('click', () => stepModal(1));
+
+    $('btn-open-calc').addEventListener('click', () => {
+      $('calc-modal').classList.remove('hidden');
+      switchCalcTab(state.view === 'workstation' && state.course === 'alg' ? 'comp' : 'alu');
+    });
+    $('btn-close-calc').addEventListener('click', () => $('calc-modal').classList.add('hidden'));
+    $('calc-modal').addEventListener('click', (e) => {
+      if (e.target === $('calc-modal')) $('calc-modal').classList.add('hidden');
+    });
+    $('calc-tab-alu').addEventListener('click', () => switchCalcTab('alu'));
+    $('calc-tab-comp').addEventListener('click', () => switchCalcTab('comp'));
+    $('alu-x').addEventListener('input', computeALU);
+    $('alu-y').addEventListener('input', computeALU);
+    $('comp-n-slider').addEventListener('input', updateComplexityCalc);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        $('menu-overlay').classList.add('hidden');
+        $('calc-modal').classList.add('hidden');
+        if (state.modalWeekId) { state.modalWeekId = null; $('case-modal').classList.add('hidden'); }
+        return;
+      }
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (state.modalWeekId) {
+        if (e.key === 'ArrowLeft') stepModal(-1);
+        if (e.key === 'ArrowRight') stepModal(1);
+      } else if (state.view === 'workstation' && state.mode === 'present') {
+        if (e.key === 'ArrowLeft') stepPresent(-1);
+        if (e.key === 'ArrowRight') stepPresent(1);
+      }
+    });
+
+    renderALUPresets();
+    computeALU();
+    updateComplexityCalc();
+    renderAll();
+  </script>
+</body>
+</html>
